@@ -495,7 +495,7 @@ const point = () => { if (now && px >= 0) now.dataset.cur = zone(now, px); };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX; point(); } }, { passive: true });
 function playVideo(a, i, r) {
   const f = make('iframe');
-  f.src = `https://www.youtube.com/embed/${a.dataset.id}?autoplay=1`;
+  f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.id}?autoplay=1`;
   f.title = name(r) + ' video';
   f.allow = 'autoplay; encrypted-media; fullscreen';
   f.allowFullscreen = true;
