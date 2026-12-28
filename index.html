@@ -80,6 +80,7 @@ button[aria-pressed=true]{background:#d8471c;border-color:#d8471c;color:#000}
 h1{font-size:clamp(2rem,11.8vw,13rem);white-space:nowrap}
 .intro{margin-left:0}
 h1{position:relative;touch-action:pan-y}
+h1 span{width:fit-content;padding-right:.05em}
 h1 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </style>
 </head>
@@ -143,8 +144,8 @@ let P=[],m={x:-1e4,y:-1e4},raf=0,step=6,s=0,on=false,last={x:0,y:0};
 function build(){const W=h.clientWidth,H=h.clientHeight,d=Math.min(2,devicePixelRatio||1),fs=parseFloat(getComputedStyle(h).fontSize);
 c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
 const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d',{willReadFrequently:true});
-g.font=`800 ${fs}px "Inter Tight",Helvetica,Arial,sans-serif`;const t='AHMED AZAB',mt=g.measureText(t);
-g.translate(sp.offsetLeft,sp.offsetTop+sp.offsetHeight/2+mt.actualBoundingBoxAscent/2);g.scale(Math.min(sp.offsetWidth,W)/mt.width,1);g.fillText(t,0,0);
+g.font=`800 ${fs}px "Inter Tight",Helvetica,Arial,sans-serif`;g.letterSpacing=getComputedStyle(h).letterSpacing;const t='AHMED AZAB',mt=g.measureText(t);
+g.translate(sp.offsetLeft,sp.offsetTop+sp.offsetHeight/2+mt.actualBoundingBoxAscent/2);if(!("letterSpacing" in CanvasRenderingContext2D.prototype))g.scale(sp.offsetWidth/mt.width,1);g.fillText(t,0,0);
 const a=g.getImageData(0,0,W,H).data;step=Math.max(3,Math.round(fs/28));P=[];
 for(let y=step>>1;y<H;y+=step)for(let X=step>>1;X<W;X+=step)if(a[(y*W+X)*4+3]>128)P.push({hx:X,hy:y,x:X,y:y,vx:0,vy:0,k:0});
 wake()}
