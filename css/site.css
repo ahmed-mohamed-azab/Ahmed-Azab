@@ -1,0 +1,173 @@
+/* Shared by the home page and the project pages: header, menu, search and the project list. */
+:root{--bg:#fff;--ink:#000;--soft:#5f5f59;--hot:#d8471c;--ease:cubic-bezier(.5,0,.2,1);--wide:84vw;color-scheme:light}
+@media(max-width:1000px){:root{--wide:92vw}}
+*{box-sizing:border-box}
+html{scroll-padding-top:5rem}
+
+@font-face{font-family:Cairo;font-weight:700;font-display:swap;src:url(../assets/fonts/cairo-bold-arabic.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:300 600;font-display:swap;src:url(../assets/fonts/inter-latin.woff2) format("woff2")}
+
+/* Header */
+.hd{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;height:3.75rem;background:var(--bg);border-bottom:1px solid;font-weight:500;padding-block:0}
+.hd .links{display:flex;gap:1.5rem}
+.hd a:hover{color:var(--hot)}
+.logo{justify-self:start;position:relative;z-index:2;display:flex;align-items:center;gap:.7rem;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#brand{position:relative;display:block;overflow:hidden;font-weight:800;text-transform:uppercase;letter-spacing:-.035em;white-space:nowrap;line-height:1.3}
+#brand span{display:block;transition:transform .7s var(--ease)}
+#brand span+span{position:absolute;inset:0}
+#brand span:nth-child(1){clip-path:inset(0 0 62% 0)}
+#brand span:nth-child(2){clip-path:inset(38% 0 38% 0)}
+#brand span:nth-child(3){clip-path:inset(62% 0 0 0)}
+.bars{position:absolute;left:0;top:50%;width:2.4rem;height:1rem;margin-top:-.5rem;pointer-events:none}
+.bars i{position:absolute;left:0;width:100%;height:3px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.bars i:nth-child(1){top:0}.bars i:nth-child(2){top:calc(50% - 1.5px);transform-origin:right}.bars i:nth-child(3){bottom:0}
+.logo[aria-expanded=true] #brand span:nth-child(odd){transform:translateX(-102%)}
+.logo[aria-expanded=true] #brand span:nth-child(2){transform:translateX(102%)}
+.logo[aria-expanded=true] .bars i{transform:none;transition-delay:.18s}
+@media(hover:hover){
+.logo:hover #brand span:nth-child(odd){transform:translateX(-102%)}
+.logo:hover #brand span:nth-child(2){transform:translateX(102%)}
+.logo:hover .bars i{transform:none;transition-delay:.18s}
+}
+@media(hover:none){
+.logo .bars{position:relative;top:0;margin:0;order:-1;width:1.6rem;height:.9rem}
+.logo .bars i{transform:none}
+.logo[aria-expanded=true] #brand span:nth-child(n){transform:none}
+.hd .menu a{padding:.6rem 0}
+}
+/* A white column down the whole page, over the header line, with no lines of its own. */
+.hd .menu{position:fixed;top:0;left:0;z-index:1;width:max-content;height:100vh;height:100dvh;padding-block:4.1rem 1.5rem;padding-right:1.5rem;background:var(--bg);overflow-y:auto;transform:translateX(-100%);visibility:hidden;transition:transform .7s var(--ease),visibility 0s .7s}
+.menu a{display:block;font-size:.95rem;font-weight:400;line-height:1.6;letter-spacing:.01em;text-transform:uppercase;color:#767676;transition:color .3s}
+.hd .menu.on{visibility:visible;transform:none;transition:transform .7s var(--ease)}
+.hd .menu a:hover{color:#000;text-decoration:none}
+
+/* Search */
+.find{justify-self:end;position:relative;display:flex;align-items:center;gap:.5rem;min-height:44px}
+.find svg{flex:none;width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2}
+.find input{width:11rem;height:2.75rem;padding:0;border:0;background:none;color:inherit;font:inherit;outline:0;appearance:none}
+.find input::placeholder{color:var(--soft);opacity:1}
+.find input::-webkit-search-cancel-button{display:none}
+.find:focus-within{box-shadow:inset 0 -2px var(--hot)}
+.sug{position:absolute;top:100%;right:0;width:100%;padding:.75rem 0 1rem 1.6rem;background:var(--bg);visibility:hidden;transition:visibility 0s .3s}
+.sug.on{visibility:visible;transition:none}
+.sug button{display:block;width:100%;padding:.4rem 0;border:0;background:none;color:var(--soft);font:inherit;text-align:left;cursor:pointer;opacity:0;transform:translateX(5rem);transition:transform .7s var(--ease),opacity .5s ease-in-out}
+.sug.on button{opacity:1;transform:none;transition-delay:calc(var(--i)*35ms)}
+.sug button:hover,.sug button:focus-visible{color:#000;background:none}
+.sug p{margin:0;padding:.4rem 0;color:var(--soft)}
+#hits{min-height:1.6rem;margin:0}
+#hits button{margin-left:.75rem;padding:0;border:0;border-bottom:1px solid}
+#hits button:hover{color:var(--hot)}
+
+/* Project list. --c is a closed picture's height, --o an open one's.
+   --k enlarges the closed ones to --kk while a project is open. */
+#gw{overflow-x:clip;overflow-anchor:none}
+#g{padding-top:1.5rem;--c:min(30vh,24rem);--o:min(78vh,100vh - 10rem,78vw/1.4143);--gap:3rem;--k:1;--kk:1.3}
+.row{--h:calc(var(--c)*var(--k));position:relative;margin-bottom:2.5rem}
+.row.open{--h:var(--o)}
+.row.off{display:none}
+.strip{position:relative;display:flex;gap:var(--gap);overflow:hidden;width:150%;margin-left:-25%;padding-inline:calc(75% - var(--h)*.70715);scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.open>.strip{overflow-x:auto}
+.row:not(.open)>.strip,.fresh>.strip{overflow:visible}
+/* Up and down leaves the open project (see site.js), sideways slides. */
+.has{touch-action:pan-x pinch-zoom}.lock{touch-action:none}
+.ghosts{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.ghosts .ctl{height:3.5rem;opacity:1;visibility:visible}
+.it{position:relative;flex:none;height:var(--h)}
+.im>a{display:block;height:100%;aspect-ratio:1.4143;background:#d6d6d1;overflow:hidden}
+.im img{display:block;width:100%;height:100%;object-fit:cover}
+/* A picture with a shape of its own (--a): full height, or as wide as the screen allows. */
+.fit{display:flex;align-items:center}
+.fit>a{width:min(calc(var(--h)*var(--a)),var(--wide));height:auto;aspect-ratio:var(--a);background:none}
+.join{margin-left:calc(0px - var(--gap))}
+/* As wide as the other pictures, so the sides stay free to click. */
+.it.vid{display:flex;align-items:center}
+.vid>a{position:relative;width:calc(var(--h)*1.4143);height:auto;aspect-ratio:16/9;background:#000}
+.vid img{opacity:.5}
+.vid span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(1.3rem,3vw,2.8rem);letter-spacing:-.035em;text-transform:uppercase}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.cover img{filter:grayscale(1);transition:filter 1.2s ease-in-out}
+.open .cover img,.cover>a:hover img,.cover>a:focus-visible img{filter:none}
+@media(hover:none){.cover img{filter:none}}
+.side{position:absolute;right:calc(100% + 1.75rem);top:0;width:calc(50vw - var(--h)*.70715 - 3.75rem);text-align:right;line-height:1.3}
+.side b{display:block;font-size:1.15rem;font-weight:500}
+.side>span{color:var(--soft)}
+.side dl{display:none}
+.tx{width:min(23rem,78vw);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.tx p{margin:0 0 1.1rem}
+.tx h2{margin:0 0 .6rem;font-size:1.25rem;font-weight:500;line-height:1.3;letter-spacing:0;text-transform:none}
+.tx .ar{margin:0;font-size:1.25rem;font-weight:700;line-height:1.5;text-align:left}
+.tx img{display:block;width:100%;height:auto;margin-bottom:1.1rem}.tx .half{width:50%}
+/* A board page set as real text: every part stands where the board has it, in the board's own pixels.
+   --W and --H are the page's size, --u is one of its pixels on screen. */
+.bd .ar,.tx .ar{font-family:Cairo,sans-serif}
+.bd h2,.bd p:not(.ar){font-family:Inter,Helvetica,Arial,sans-serif}
+.bd h2{text-transform:uppercase}.bd h2 span{font-weight:300}
+@media(min-width:1000.1px){
+.ph{display:none!important}
+.bd{--u:min(var(--h)/var(--H),90vw/var(--W));display:grid;align-items:center;width:auto;overflow:visible}
+.pg{position:relative;width:calc(var(--W)*var(--u));height:calc(var(--H)*var(--u))}
+.bd .pg>*{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));margin:0}
+.bd .pg>h2,.bd .pg>p{font-size:calc(var(--s)*var(--u));line-height:var(--l);white-space:pre}
+.bd p:not(.ar){font-weight:300}
+.bd .pg>img,.pic{width:calc(var(--w)*var(--u));height:calc(var(--t)*var(--u))}
+.pic img{height:100%;margin:0}
+.open[data-cur=mid] .pic{cursor:zoom-in}
+}
+@media(max-width:1000px){.pic{display:none}.bd .ar{font-size:1.5rem}.bd h2{margin-top:.2rem}}
+/* Arabic and English names of a project: one line each, bold, the same size. */
+.nm{width:min(27rem,84vw)}
+.nm .ar,.nm h2{font-size:min(1.25rem,3.95vw);line-height:1.5;white-space:nowrap}
+.nm h2{margin-bottom:.9rem;font-weight:800;letter-spacing:-.01em}
+.tx dl{margin:0 0 1.5rem}.tx dt{font-size:.9rem;color:var(--soft)}.tx dd{margin:0 0 .5rem}
+.row:not(.open) .it:not(.cover){display:none}
+.ctl{display:flex;width:calc(var(--h)*1.4143);margin-inline:auto;justify-content:center;align-items:center;gap:1.25rem;height:0;overflow:hidden;opacity:0;visibility:hidden;font-size:.95rem;font-variant-numeric:tabular-nums}
+.open .ctl{height:3.5rem;opacity:1;visibility:visible}
+.cap,.cls{flex:1 1 0}.cls{text-align:right}
+.cap{line-height:1.3}.cap b{display:block;font-size:1.15rem;font-weight:500}.cap span{color:var(--soft)}
+.ctl button{color:inherit;font:inherit;cursor:pointer}
+.ctl .cl{min-height:44px;padding:0;border:0;background:none;font-weight:500}
+.ctl .cl:hover{color:var(--hot)}
+.ctl .ar{display:grid;place-items:center;width:3rem;height:3rem;padding:0;border:1px solid #000;background:var(--bg)}
+.ctl .ar:disabled{visibility:hidden}
+.ar svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2}
+/* With a mouse the pointer itself is the arrow. The buttons stay for touch and for the keyboard. */
+@media(hover:hover){
+/* Out of the flow, so Close never moves under the pointer. */
+.ctl{position:relative}
+.ctl .ar{position:absolute;top:.25rem;left:calc(50% - 9rem);height:2.75rem}
+.ctl .ar+.ar{left:calc(50% + 6rem)}
+.ctl .ar:not(:focus-visible){clip-path:inset(50%);pointer-events:none}
+.ctl .ar:hover{border-color:#000}
+.open[data-cur=prev] .strip,.open[data-cur=prev] .strip *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='30' viewBox='0 0 34 30' fill='none'%3E%3Cpath d='M24.5 11.5h7v7h-7zM17.5 5.5v19L4 15z' stroke='%23fff' stroke-width='3.5'/%3E%3Cpath d='M24.5 11.5h7v7h-7zM17.5 5.5v19L4 15z' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") 28 15,w-resize}
+.open[data-cur=next] .strip,.open[data-cur=next] .strip *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='30' viewBox='0 0 34 30' fill='none'%3E%3Cpath d='M2.5 11.5h7v7h-7zM16.5 5.5v19L30 15z' stroke='%23fff' stroke-width='3.5'/%3E%3Cpath d='M2.5 11.5h7v7h-7zM16.5 5.5v19L30 15z' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") 6 15,e-resize}
+.open[data-cur=mid] .im:not(.cover):not(.vid)>a{cursor:zoom-in}
+.open[data-cur=mid] .cover>a{cursor:zoom-out}
+}
+@media(hover:none){.open .ctl{height:4rem}}
+#zoom{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:auto;overscroll-behavior:contain;cursor:zoom-out}
+#zoom img{display:block;width:max(100vw,1500px);height:auto}
+#zoom button{position:fixed;top:1rem;right:1rem;min-height:44px;padding:0 1rem;border:1px solid #000;background:var(--bg);color:#000;font:inherit;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+.fresh .it:not(.cover){animation:slip .9s .6s ease-in-out both}
+#zoom[open] img{animation:grow .7s var(--ease)}
+@keyframes slip{from{opacity:0;transform:translateX(3rem)}}
+@keyframes grow{from{opacity:0;transform:scale(.8)}}
+}
+@media(prefers-reduced-motion:reduce){.hd *,.row *{transition:none!important}}
+/* An open project has its name under the picture, where the bigger picture leaves room. */
+@media(min-width:1000.1px){.open .side{width:calc(50vw - var(--c)*.70715 - 3.75rem);opacity:0;visibility:hidden}}
+@media(max-width:1000px){
+.ctl{width:auto}.cls{flex:none}
+#g{--kk:1;--c:min(38vh,calc(74vw/1.4143));--o:min(66vh,100vh - 12.5rem,92vw/1.4143);--gap:1rem}
+.strip{padding-top:3.9rem}
+.side,.open .side{right:auto;left:0;top:auto;bottom:calc(100% + .6rem);width:100%;text-align:left}
+.side b,.open .side b{font-size:1.25rem}
+.ctl .cap{display:none}
+}
+@media(max-width:700px){
+.hd{grid-template-columns:auto 1fr}
+.hd .links{display:none}
+.find input{width:8rem;font-size:1rem}
+.sug{width:14rem}
+}
