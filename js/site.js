@@ -1,5 +1,14 @@
 /* Header menu, search, and the project list whose projects grow in place and slide sideways. */
 (() => {
+/* A refresh starts again at the top, also after #about and the like. */
+const [entry] = performance.getEntriesByType('navigation');
+if (entry && entry.type === 'reload') {
+  history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  const top = () => scrollTo({ top: 0, behavior: 'instant' });
+  top();
+  addEventListener('load', top);
+}
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = matchMedia('(max-width: 1000px)');
