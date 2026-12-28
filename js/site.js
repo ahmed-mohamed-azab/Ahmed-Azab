@@ -1,5 +1,14 @@
 /* Header menu, search, and the project list whose projects grow in place and slide sideways. */
 (() => {
+/* A refresh starts again at the top, also after #about and the like. */
+const [entry] = performance.getEntriesByType('navigation');
+if (entry && entry.type === 'reload') {
+  history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  const top = () => scrollTo({ top: 0, behavior: 'instant' });
+  top();
+  addEventListener('load', top);
+}
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = matchMedia('(max-width: 1000px)');
@@ -349,21 +358,114 @@ addEventListener('touchmove', e => {
   else if (Math.abs(y) > 40 && Math.abs(y) > 1.4 * Math.abs(x)) { tap = null; exit(y < 0 ? 1 : -1); }
 }, { passive: true });
 
-/* Larger view of one board */
-const zoom = make('dialog');
+/* Full screen: the whole picture, and all the other pictures of the project beside it. Scrolling, the
+   arrows, the arrow keys and a swipe move to the next one. A click on a picture brings it closer. */
+const zoom = make('dialog'), reel = make('div', 'reel'), zn = make('span', 'n');
 zoom.id = 'zoom';
-zoom.append(make('button', '', 'Close'));
-zoom.addEventListener('click', () => zoom.close());
-zoom.addEventListener('close', () => $('img', zoom).remove());
+/* One entry for each picture; the two halves of a split drawing (.join) are shown as one. */
+const shots = r => $$('.im:not(.vid)>a', r).reduce((all, a) => { if (a.parentNode.matches('.join')) all[all.length - 1].push(a); else all.push([a]); return all; }, []);
+const spot = () => Math.round(reel.scrollLeft / (reel.clientWidth || 1));
+const zar = (label, d, by) => {
+  const b = make('button', 'ar');
+  b.type = 'button'; b.setAttribute('aria-label', label);
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  b.addEventListener('click', () => turn(by));
+  return b;
+};
+const zcl = make('button', 'cl', 'Close'), zbar = make('div', 'zbar');
+zcl.type = 'button';
+zcl.addEventListener('click', () => zoom.close());
+zn.setAttribute('aria-live', 'polite');
+const zars = [zar('Previous picture', 'M21 12H4M11 5l-7 7 7 7', -1), zar('Next picture', 'M3 12h17M13 5l7 7-7 7', 1)];
+zbar.append(zn, ...zars, zcl);
+zoom.append(reel, zbar);
 document.body.append(zoom);
-function enlarge(a, e) {
-  const small = $('img', a), b = small.getBoundingClientRect(), key = e.detail === 0, img = new Image();
-  const fx = key ? .5 : (e.clientX - b.left) / b.width, fy = key ? .5 : (e.clientY - b.top) / b.height;
-  img.width = small.getAttribute('width'); img.height = small.getAttribute('height'); img.alt = small.alt; img.src = a.getAttribute('href');
-  zoom.setAttribute('aria-label', small.alt);
-  zoom.prepend(img);
+let seen = 0, aim = 0, fly = 0;
+function look() {
+  const list = [...reel.children];
+  if (!list.length) return;
+  seen = Math.max(0, Math.min(list.length - 1, spot()));
+  zn.textContent = `${pad(seen + 1)} / ${pad(list.length)}`;
+  zars[0].disabled = seen === 0; zars[1].disabled = seen === list.length - 1;
+  list.slice(Math.max(0, seen - 1), seen + 3).forEach(f => $$('img', f).forEach(i => { if (!i.hasAttribute('src')) i.src = i.dataset.src; }));
+  zoom.setAttribute('aria-label', $('img', list[seen]).alt.replace(', left half', ''));
+}
+const far = () => $$('.near', reel).forEach(f => f.classList.remove('near'));
+function turn(d) {
+  const at0 = fly ? aim : spot(), n = Math.max(0, Math.min(reel.children.length - 1, at0 + d));
+  far();
+  if (n === at0) return;
+  cancelAnimationFrame(fly);
+  aim = n;
+  const from = reel.scrollLeft, to = n * reel.clientWidth, t0 = performance.now(), ms = calm ? 1 : 900;
+  reel.classList.add('fly');
+  const f = t => {
+    const k = Math.min(1, Math.max(0, (t - t0) / ms));
+    reel.scrollLeft = from + (to - from) * (k < .5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2);
+    if (k < 1) fly = requestAnimationFrame(f); else { fly = 0; reel.classList.remove('fly'); }
+  };
+  fly = requestAnimationFrame(f);
+}
+reel.addEventListener('scroll', look, { passive: true });
+/* Up close, the picture follows the pointer. */
+const pan = (e, f) => { const i = f.firstChild; i.style.transformOrigin = `${(e.clientX - i.offsetLeft) / i.offsetWidth * 100}% ${(e.clientY - i.offsetTop) / i.offsetHeight * 100}%`; };
+reel.addEventListener('click', e => {
+  const f = e.target.closest('figure');
+  if (!f || !mouse.matches || !e.detail) return;
+  if (f.classList.contains('near')) return far();
+  if (e.target === f) return turn(e.clientX < innerWidth / 2 ? -1 : 1);
+  pan(e, f); f.classList.add('near');
+});
+reel.addEventListener('pointermove', e => { const f = $('.near', reel); if (f) pan(e, f); }, { passive: true });
+let zp = 0, zt = 0, zs = false;
+zoom.addEventListener('wheel', e => {
+  if (e.ctrlKey) return;
+  e.preventDefault();
+  const t = performance.now();
+  if (t - zt > 160) { zp = 0; zs = false; }
+  zt = t;
+  if (zs) return;
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  zp += e.deltaMode ? d * 30 : d;
+  if (Math.abs(zp) > 30) { turn(Math.sign(zp)); zp = 0; zs = true; }
+}, { passive: false });
+zoom.addEventListener('keydown', e => {
+  const d = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (d) { e.preventDefault(); turn(d); }
+});
+/* On closing, the project stands at the picture that was last on screen. */
+zoom.addEventListener('close', () => {
+  cancelAnimationFrame(fly); fly = 0; reel.classList.remove('fly');
+  const r = now, a = r && (shots(r)[seen] || [])[0];
+  reel.replaceChildren();
+  if (!a) return;
+  const list = stops(r), s = $('.strip', r);
+  let i = a.closest('.it');
+  while (i && !list.includes(i)) i = i.previousElementSibling;
+  if (i) { s.scrollLeft = mid(s, i); mark(r); }
+});
+addEventListener('resize', () => { if (zoom.open) reel.scrollLeft = seen * reel.clientWidth; });
+function enlarge(a, r) {
+  const list = shots(r), link = a.getAttribute('href');
+  reel.replaceChildren(...list.map(set => {
+    const f = make('figure'), box = make('div');
+    let ratio = 0;
+    set.forEach(l => {
+      const small = $('img', l), i = new Image(), many = small.getAttribute('srcset'), w = small.getAttribute('width'), h = small.getAttribute('height');
+      i.width = w; i.height = h; i.alt = small.alt || name(r);
+      i.style.flexGrow = w / h;
+      ratio += w / h;
+      i.dataset.src = !l.closest('.cover') ? l.getAttribute('href') : many ? many.split(',').pop().trim().split(' ')[0] : small.getAttribute('src');
+      box.append(i);
+    });
+    box.style.setProperty('--r', ratio);
+    f.append(box);
+    return f;
+  }));
   zoom.showModal();
-  zoom.scrollTo(fx * img.offsetWidth - innerWidth / 2, fy * img.offsetHeight - innerHeight / 2);
+  reel.scrollLeft = Math.max(0, list.findIndex(set => set.some(l => l === a || l.getAttribute('href') === link))) * reel.clientWidth;
+  look();
+  zcl.focus({ preventScroll: true });
 }
 
 grid.addEventListener('click', e => {
@@ -379,9 +481,8 @@ grid.addEventListener('click', e => {
   if (r !== now) return void open(r);
   const i = a.closest('.it'), n = stops(r).indexOf(i);
   if (n !== at(r)) return slide(r, n);
-  if (i.matches('.cover')) leave();
-  else if (i.matches('.vid')) playVideo(a, i, r);
-  else enlarge(a, e);
+  if (i.matches('.vid')) playVideo(a, i, r);
+  else enlarge(a, r);
 });
 /* Beside the centred picture the pointer turns into an arrow, and a click slides. */
 const mouse = matchMedia('(hover: hover)');

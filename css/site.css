@@ -61,7 +61,7 @@ html{scroll-padding-top:5rem}
 /* Project list. --c is a closed picture's height, --o an open one's.
    --k enlarges the closed ones to --kk while a project is open. */
 #gw{overflow-x:clip;overflow-anchor:none}
-#g{padding-top:1.5rem;--c:min(30vh,24rem);--o:min(78vh,100vh - 10rem,78vw/1.4143);--gap:3rem;--k:1;--kk:1.3}
+#g{padding-top:1.5rem;--c:min(46vh,44vw/1.4143,37rem);--o:min(78vh,100vh - 10rem,78vw/1.4143);--gap:3rem;--k:1;--kk:1.08}
 .row{--h:calc(var(--c)*var(--k));position:relative;margin-bottom:2.5rem}
 .row.open{--h:var(--o)}
 .row.off{display:none}
@@ -141,16 +141,24 @@ html{scroll-padding-top:5rem}
 .ctl .ar:hover{border-color:#000}
 .open[data-cur=prev] .strip,.open[data-cur=prev] .strip *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='30' viewBox='0 0 34 30' fill='none'%3E%3Cpath d='M24.5 11.5h7v7h-7zM17.5 5.5v19L4 15z' stroke='%23fff' stroke-width='3.5'/%3E%3Cpath d='M24.5 11.5h7v7h-7zM17.5 5.5v19L4 15z' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") 28 15,w-resize}
 .open[data-cur=next] .strip,.open[data-cur=next] .strip *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='30' viewBox='0 0 34 30' fill='none'%3E%3Cpath d='M2.5 11.5h7v7h-7zM16.5 5.5v19L30 15z' stroke='%23fff' stroke-width='3.5'/%3E%3Cpath d='M2.5 11.5h7v7h-7zM16.5 5.5v19L30 15z' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") 6 15,e-resize}
-.open[data-cur=mid] .im:not(.cover):not(.vid)>a{cursor:zoom-in}
-.open[data-cur=mid] .cover>a{cursor:zoom-out}
+.open[data-cur=mid] .im:not(.vid)>a{cursor:zoom-in}
 }
 @media(hover:none){.open .ctl{height:4rem}}
-#zoom{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:auto;overscroll-behavior:contain;cursor:zoom-out}
-#zoom img{display:block;width:max(100vw,1500px);height:auto}
-#zoom button{position:fixed;top:1rem;right:1rem;min-height:44px;padding:0 1rem;border:1px solid #000;background:var(--bg);color:#000;font:inherit;cursor:pointer}
+/* Full screen pictures: each one whole, side by side. */
+#zoom{--mx:clamp(1.25rem,5vw,5rem);--my:clamp(1.25rem,5vh,3.5rem);width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:hidden;overscroll-behavior:contain}
+.reel{position:relative;display:flex;height:calc(100% - 3.5rem);overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.reel::-webkit-scrollbar{display:none}.reel.fly{scroll-snap-type:none}
+.reel figure{flex:none;position:relative;display:grid;place-items:center;width:100%;height:100%;margin:0;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always}
+.reel figure>div{display:flex;width:min(100vw - 2*var(--mx),(100vh - 3.5rem - 2*var(--my))*var(--r));width:min(100vw - 2*var(--mx),(100dvh - 3.5rem - 2*var(--my))*var(--r));aspect-ratio:var(--r);cursor:zoom-in;transition:transform .7s cubic-bezier(.45,0,.4,1)}
+.reel img{display:block;flex:1 1 0;height:100%}
+.reel .near>div{transform:scale(2.5);cursor:zoom-out}
+.zbar{display:grid;grid-template-columns:1fr auto auto 1fr;align-items:center;gap:.5rem;height:3.5rem;padding:0 clamp(1rem,3vw,2.5rem);font-variant-numeric:tabular-nums}
+.zbar button{min-height:44px;border:0;background:none;color:#000;font:inherit;font-weight:500;cursor:pointer}
+.zbar .ar{display:grid;place-items:center;width:3.5rem;padding:0}.zbar .ar:disabled{visibility:hidden}.zbar button:hover{color:var(--hot)}
+.zbar .cl{justify-self:end;padding:0}
 @media(prefers-reduced-motion:no-preference){
 .fresh .it:not(.cover){animation:slip .9s .6s ease-in-out both}
-#zoom[open] img{animation:grow .7s var(--ease)}
+.reel{animation:grow .7s var(--ease)}
 @keyframes slip{from{opacity:0;transform:translateX(3rem)}}
 @keyframes grow{from{opacity:0;transform:scale(.8)}}
 }
