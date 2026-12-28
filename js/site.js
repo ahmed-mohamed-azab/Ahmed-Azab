@@ -357,7 +357,7 @@ document.body.append(zoom);
 function enlarge(a, e) {
   const small = $('img', a), b = small.getBoundingClientRect(), key = e.detail === 0, img = new Image();
   const fx = key ? .5 : (e.clientX - b.left) / b.width, fy = key ? .5 : (e.clientY - b.top) / b.height;
-  img.width = 4960; img.height = 3507; img.alt = small.alt; img.src = a.getAttribute('href');
+  img.width = small.getAttribute('width'); img.height = small.getAttribute('height'); img.alt = small.alt; img.src = a.getAttribute('href');
   zoom.setAttribute('aria-label', small.alt);
   zoom.prepend(img);
   zoom.showModal();

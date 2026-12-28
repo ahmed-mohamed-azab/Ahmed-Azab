@@ -1,5 +1,6 @@
 /* Shared by the home page and the project pages: header, menu, search and the project list. */
-:root{--bg:#fff;--ink:#000;--soft:#5f5f59;--hot:#d8471c;--ease:cubic-bezier(.5,0,.2,1);color-scheme:light}
+:root{--bg:#fff;--ink:#000;--soft:#5f5f59;--hot:#d8471c;--ease:cubic-bezier(.5,0,.2,1);--wide:84vw;color-scheme:light}
+@media(max-width:1000px){:root{--wide:92vw}}
 *{box-sizing:border-box}
 html{scroll-padding-top:5rem}
 
@@ -72,6 +73,10 @@ html{scroll-padding-top:5rem}
 .it{position:relative;flex:none;height:var(--h)}
 .im>a{display:block;height:100%;aspect-ratio:1.4143;background:#d6d6d1;overflow:hidden}
 .im img{display:block;width:100%;height:100%;object-fit:cover}
+/* A picture with a shape of its own (--a): full height, or as wide as the screen allows. */
+.fit{display:flex;align-items:center}
+.fit>a{width:min(calc(var(--h)*var(--a)),var(--wide));height:auto;aspect-ratio:var(--a);background:none}
+.join{margin-left:calc(0px - var(--gap))}
 /* As wide as the other pictures, so the sides stay free to click. */
 .it.vid{display:flex;align-items:center}
 .vid>a{position:relative;width:calc(var(--h)*1.4143);height:auto;aspect-ratio:16/9;background:#000}
@@ -87,6 +92,11 @@ html{scroll-padding-top:5rem}
 .side dl{display:none}
 .tx{width:min(23rem,78vw);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
 .tx p{margin:0 0 1.1rem}
+.tx h2{margin:0 0 .6rem;font-size:1.25rem;font-weight:500;line-height:1.3;letter-spacing:0;text-transform:none}
+.tx .ar{margin:0;font-size:1.25rem;font-weight:700;line-height:1.5;text-align:left}
+.tx img{display:block;width:100%;height:auto;margin-bottom:1.1rem}.tx .half{width:50%}
+/* Text beside its sketch and key plan; one under the other on narrow screens. */
+@media(min-width:1000.1px){.duo{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-content:start;width:min(54rem,84vw)}}
 .tx dl{margin:0 0 1.5rem}.tx dt{font-size:.9rem;color:var(--soft)}.tx dd{margin:0 0 .5rem}
 .row:not(.open) .it:not(.cover){display:none}
 .ctl{display:flex;width:calc(var(--h)*1.4143);margin-inline:auto;justify-content:center;align-items:center;gap:1.25rem;height:0;overflow:hidden;opacity:0;visibility:hidden;font-size:.95rem;font-variant-numeric:tabular-nums}
