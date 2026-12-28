@@ -71,8 +71,9 @@ h1{font-size:clamp(min(11.8vw,3rem),8.7vw,9.6rem);white-space:nowrap}
 h1{position:relative;touch-action:pan-y}
 h1 span{width:fit-content;padding-right:.05em}
 h1 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ck{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 2rem;padding-block:1rem calc(1rem + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid}
-.ck[hidden]{display:none}.ck p{max-width:44rem;line-height:1.4}.ck div{display:flex;gap:.5rem}
+.ck{position:fixed;right:clamp(1rem,3vw,2.5rem);bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:9;display:flex}
+.ck[hidden]{display:none}.ck button{background:#fff}.ck button+button{display:grid;place-items:center;width:44px;padding:0;margin-left:-1px}.ck button:hover{position:relative;color:#d8471c}
+.ck svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
 .ck button,#ckset{min-height:44px}
 footer p{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.5rem}#ckset{padding:0;border:0}#ckset:hover{color:#d8471c}
 </style>
@@ -142,9 +143,8 @@ footer p{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.5rem}#ckset{padd
 <div class="about" id="contact"><h3>Contact</h3><div><p><a href="mailto:azab11ahmed@gmail.com">azab11ahmed@gmail.com</a></p><p><a href="https://www.linkedin.com/in/ahmed-azab-0348ba265/">LinkedIn</a> · <a href="https://www.behance.net/Ahmed-Azab">Behance</a> · <a href="https://drive.google.com/file/d/1p4qvnJtJQ55Wk4DOLPOuRPGzYqIvGsPh/view?usp=sharing">PDF portfolio</a></p></div></div>
 </section>
 <footer class="w"><p>© 2026 Ahmed Azab <button type="button" id="ckset">Cookie settings</button></p><h2>AZAB</h2></footer>
-<section class="ck w" id="ck" aria-label="Cookies" hidden>
-<p>Can this website use Google Analytics cookies to count visits? They can stay in your browser for up to two years. The website works the same if you decline.</p>
-<div><button type="button" value="yes">Accept</button><button type="button" value="no">Decline</button></div>
+<section class="ck" id="ck" aria-label="Cookies" hidden>
+<button type="button" value="yes">Accept cookies</button><button type="button" value="no" aria-label="Decline cookies"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg></button>
 </section>
 <script>
 /* Google Analytics starts only after the visitor accepts. The answer is kept in the browser and can be changed at the foot of the page. */
@@ -156,7 +156,7 @@ const s=document.createElement('script');s.async=true;s.src='https://www.googlet
 const stop=()=>{window['ga-disable-'+ID]=true;const h=location.hostname.split('.');
 document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(n=>/^_ga/.test(n)).forEach(n=>['',...h.map((_,i)=>';domain=.'+h.slice(i).join('.'))].forEach(d=>{document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'+d}))};
 if(said==='yes')start();else{stop();if(!said)box.hidden=false}
-box.addEventListener('click',e=>{const v=e.target.value;if(!v)return;try{localStorage.setItem('analytics',v)}catch(e){}box.hidden=true;v==='yes'?start():stop()});
+box.addEventListener('click',e=>{const b=e.target.closest('button'),v=b&&b.value;if(!v)return;try{localStorage.setItem('analytics',v)}catch(e){}box.hidden=true;v==='yes'?start():stop()});
 set.addEventListener('click',()=>{box.hidden=false;box.querySelector('button').focus()})})();
 </script>
 <script src="js/site.js"></script>
