@@ -51,8 +51,10 @@ footer h2{font-size:25vw;padding-top:4rem;white-space:nowrap}
 h1 span{animation:in .9s cubic-bezier(.5,0,.2,1) both}
 h1 span:nth-child(2){animation-delay:.15s}h1 span:nth-child(3){animation-delay:.3s}
 .intro{animation:in .9s .55s both}
-.rv{opacity:0;transform:translateY(3rem);transition:opacity 1s ease-in-out,transform 1s cubic-bezier(.5,0,.2,1)}
-.rv.on{opacity:1;transform:none}
+.rv{opacity:0;transform:translateY(3rem)}
+.rv.up{transform:translateY(-3rem)}
+.rv.on{opacity:1;transform:none;transition:opacity 1s ease-in-out,transform 1s cubic-bezier(.5,0,.2,1)}
+h1.gone span,.intro.gone{animation:none;opacity:0}
 }
 @keyframes in{from{opacity:0;translate:0 2.5rem}}
 #intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;cursor:pointer}
@@ -131,8 +133,13 @@ h1 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <footer class="w"><p>© 2026 Ahmed Azab</p><h2>AZAB</h2></footer>
 <script src="js/site.js"></script>
 <script>
-if('IntersectionObserver'in window){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');o.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('h2,.about>*').forEach(el=>{el.classList.add('rv');o.observe(el)})}
+/* Text plays its entrance every time it comes into view. Once it is fully off screen it is set back,
+   on the side it left by, so it comes in from below when scrolling down and from above when scrolling up. */
+if('IntersectionObserver'in window){const o=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target.classList,top=e.target.matches('h1,.intro');
+if(e.intersectionRatio>=.12)top?c.remove('gone'):c.add('on');
+else if(!e.isIntersecting&&e.rootBounds){if(top)c.add('gone');else{c.remove('on');c.toggle('up',e.boundingClientRect.top<e.rootBounds.top)}}}),{threshold:[0,.12],rootMargin:'-60px 0px 0px'});
+document.querySelectorAll('h2,.about>*').forEach(el=>{el.classList.add('rv');o.observe(el)});
+document.querySelectorAll('h1,.intro').forEach(el=>o.observe(el))}
 const big=document.querySelector('footer h2');
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)addEventListener('scroll',()=>{const d=big.getBoundingClientRect().top-innerHeight;big.style.translate=Math.max(0,d+big.offsetHeight)*.8+'px 0'},{passive:true});
 </script>
