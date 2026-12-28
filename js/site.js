@@ -248,7 +248,7 @@ async function leave() {
   glide = 0;
   await free();
   if (!now) return;
-  if (home) history.back(); else location.href = 'index.html#work';
+  if (home) history.back(); else location.href = './#work';
 }
 /* Scrolling away from an open project closes it and carries on in that direction. */
 let glide = 0, rest = scrollY;
@@ -531,7 +531,7 @@ async function show(c, q) {
 function search(q) {
   setSug(false);
   box.blur();
-  if (!home) { location.href = 'index.html' + (q ? '?q=' + encodeURIComponent(q) : '') + '#work'; return; }
+  if (!home) { location.href = './' + (q ? '?q=' + encodeURIComponent(q) : '') + '#work'; return; }
   box.value = q;
   show('All', q).then(() => $('#work').scrollIntoView({ behavior: calm ? 'instant' : 'smooth' }));
 }
