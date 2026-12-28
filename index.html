@@ -2,14 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DY51N4MHRM"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-DY51N4MHRM');
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ahmed Azab, architecture portfolio</title>
 <meta name="author" content="Ahmed Azab">
@@ -22,6 +14,7 @@ gtag('config', 'G-DY51N4MHRM');
 <meta property="og:url" content="https://azabstudio.com">
 <meta property="og:image" content="https://azabstudio.com/assets/images/icon/preview.jpg">
 <link rel="icon" type="image/png" href="assets/images/icon/favicon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--ink:#000;--tile:#d6d6d1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -65,7 +58,7 @@ h1.gone span,.intro.gone{animation:none;opacity:0}
 @keyframes in{from{opacity:0;translate:0 2.5rem}}
 #intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;cursor:pointer}
 #intro i{position:absolute;inset:0;background:#fff}
-#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro canvas{position:absolute;left:0;top:0}
 #intro span{position:relative;visibility:hidden;font:800 13vw/1 "Inter Tight",Helvetica,Arial,sans-serif;letter-spacing:-.035em;text-transform:uppercase;white-space:nowrap}
 .wait{overflow:hidden}.wait h1 span,.wait .intro{animation-play-state:paused}.wait #brand{visibility:hidden}
 button:hover{border-color:#d8471c}
@@ -78,6 +71,10 @@ h1{font-size:clamp(min(11.8vw,3rem),8.7vw,9.6rem);white-space:nowrap}
 h1{position:relative;touch-action:pan-y}
 h1 span{width:fit-content;padding-right:.05em}
 h1 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ck{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 2rem;padding-block:1rem calc(1rem + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid}
+.ck[hidden]{display:none}.ck p{max-width:44rem;line-height:1.4}.ck div{display:flex;gap:.5rem}
+.ck button,#ckset{min-height:44px}
+footer p{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.5rem}#ckset{padding:0;border:0}#ckset:hover{color:#d8471c}
 </style>
 <link rel="stylesheet" href="css/site.css">
 </head>
@@ -144,7 +141,24 @@ h1 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <div class="about" id="skills"><h3>Skills</h3><div><p>AutoCAD, Revit, Rhino, Grasshopper, DesignBuilder, Ladybug, V-Ray, Lumion, D5 Render, Photoshop, Premiere Pro, After Effects, Stable Diffusion, ComfyUI, photography and videography.</p><p>Arabic (native), English (B2), German (A2).</p></div></div>
 <div class="about" id="contact"><h3>Contact</h3><div><p><a href="mailto:azab11ahmed@gmail.com">azab11ahmed@gmail.com</a></p><p><a href="https://www.linkedin.com/in/ahmed-azab-0348ba265/">LinkedIn</a> · <a href="https://www.behance.net/Ahmed-Azab">Behance</a> · <a href="https://drive.google.com/file/d/1p4qvnJtJQ55Wk4DOLPOuRPGzYqIvGsPh/view?usp=sharing">PDF portfolio</a></p></div></div>
 </section>
-<footer class="w"><p>© 2026 Ahmed Azab</p><h2>AZAB</h2></footer>
+<footer class="w"><p>© 2026 Ahmed Azab <button type="button" id="ckset">Cookie settings</button></p><h2>AZAB</h2></footer>
+<section class="ck w" id="ck" aria-label="Cookies" hidden>
+<p>Can this website use Google Analytics cookies to count visits? They can stay in your browser for up to two years. The website works the same if you decline.</p>
+<div><button type="button" value="yes">Accept</button><button type="button" value="no">Decline</button></div>
+</section>
+<script>
+/* Google Analytics starts only after the visitor accepts. The answer is kept in the browser and can be changed at the foot of the page. */
+(()=>{const ID='G-DY51N4MHRM',box=document.getElementById('ck'),set=document.getElementById('ckset');let on=false,said=null;
+try{said=localStorage.getItem('analytics')}catch(e){}
+const start=()=>{window['ga-disable-'+ID]=false;if(on)return;on=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());
+gtag('config',ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.append(s)};
+const stop=()=>{window['ga-disable-'+ID]=true;const h=location.hostname.split('.');
+document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(n=>/^_ga/.test(n)).forEach(n=>['',...h.map((_,i)=>';domain=.'+h.slice(i).join('.'))].forEach(d=>{document.cookie=n+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'+d}))};
+if(said==='yes')start();else{stop();if(!said)box.hidden=false}
+box.addEventListener('click',e=>{const v=e.target.value;if(!v)return;try{localStorage.setItem('analytics',v)}catch(e){}box.hidden=true;v==='yes'?start():stop()});
+set.addEventListener('click',()=>{box.hidden=false;box.querySelector('button').focus()})})();
+</script>
 <script src="js/site.js"></script>
 <script>
 /* Text plays its entrance every time it comes into view. Once it is fully off screen it is set back,
@@ -184,8 +198,8 @@ gl.useProgram(pr);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA
 const at=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,4,gl.FLOAT,false,0,0);
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t),io=t=>t<=0?0:t>=1?1:t<.5?8*t**4:1-(2-2*t)**4/2;
 /* A grid of dots over the whole screen; those that fall on the letters make the name, the others join them. */
-const W=o.clientWidth,H=o.clientHeight,D=min(2,devicePixelRatio||1),cx=W/2,cy=H/2,F=min(W*(W<H?.15:.13),H*.4),step=max(3.4,F/25,Math.sqrt(W*H/30000));
-cv.width=W*D;cv.height=H*D;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(gl.getUniformLocation(pr,'R'),W,H);gl.uniform1f(gl.getUniformLocation(pr,'D'),D);
+const vw=innerWidth,W=o.clientWidth,H=o.clientHeight,D=min(2,devicePixelRatio||1),cx=W/2,cy=H/2,F=min(W*(W<H?.15:.13),H*.4),step=max(3.4,F/25,Math.sqrt(W*H/30000));
+cv.width=W*D;cv.height=H*D;cv.style.width=W+'px';cv.style.height=H+'px';gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(gl.getUniformLocation(pr,'R'),W,H);gl.uniform1f(gl.getUniformLocation(pr,'D'),D);
 const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true}),font=getComputedStyle(word);
 g.font=`800 ${F}px "Inter Tight",Helvetica,Arial,sans-serif`;g.textAlign='center';
 if('letterSpacing' in g){g.letterSpacing=-.035*F+'px';g.fillText('AZAB STUDIO',cx-.0175*F,cy+.364*F)}
@@ -202,7 +216,7 @@ let T=0,over=0,goal=null,mx=-1e4,my=-1e4;
 function tick(){T+=1/60;const R=max(60,F*(W<H?1.7:1.05));
 for(let i=0;i<N;i++){const x=X[i],y=Y[i],hx=HX[i],hy=HY[i],q=Q[i];let hot=0,vx=VX[i],vy=VY[i];
 if(mx>-9e3){const dx=x-mx,dy=y-my,d=hypot(dx,dy)||1,n=1-d/R;if(n>0){vx+=dx/d*n*1.9;vy+=dy/d*n*1.9}hot=max(0,1-hypot(hx-mx,hy-my)/R)}
-const w=ease((T-.3-.95*q)/1.2),b=1-w,sp=.09*w*w,dr=.985-.185*w;
+const w=ease((T-.12-.6*q)/.85),b=1-w,sp=.09*w*w,dr=.985-.185*w;
 if(b){hot=max(hot,min(1,hypot(hx-x,hy-y)/(F*.3)));vx+=.2*b*(sin(y*.009+T*2.1)+(cy-y)/H*.9);vy+=.2*b*(cos(x*.008-T*1.7)+(x-cx)/W*1.1)}
 VX[i]=vx=(vx+(hx-x)*sp)*dr;VY[i]=vy=(vy+(hy-y)*sp)*dr;X[i]=x+vx;Y[i]=y+vy;K[i]+=(hot-K[i])*(hot>K[i]?.3:.11);
 if(!over)S[i]+=(step*(.4*(1-w*w)+(NM[i]?.58:.22)*w*w)-S[i])*.12}}
@@ -217,11 +231,13 @@ const move=e=>{mx=e.clientX;my=e.clientY},off=()=>{mx=my=-1e4};
 o.addEventListener('pointermove',move,{passive:true});o.addEventListener('pointerleave',off);
 cv.addEventListener('webglcontextlost',end);
 let prev=0,lag=0,spent=0;
-function frame(now){if(done)return;if(o.clientWidth!==W)return end();
+function frame(now){if(done)return;
+/* innerWidth, not the layer's width: that one shrinks when the page's scrollbar comes back halfway. */
+if(innerWidth!==vw)return end();
 const dt=prev?min(.05,(now-prev)/1000):0;if(prev)spent+=min(.5,(now-prev)/1000);prev=now;if(spent>9)return end();
 lag+=dt;let n=0;while(lag>=1/60&&n++<3){tick();lag-=1/60}if(lag>.05)lag=0;
-if(T>3.3){if(!goal){const b=brand.getBoundingClientRect();goal={x:b.left+b.width/2,y:b.top+b.height/2,k:parseFloat(getComputedStyle(brand).fontSize)/F};off()}
-over=T-3.3;if(over>.6)show();
+if(T>1.9){if(!goal){const b=brand.getBoundingClientRect();goal={x:b.left+b.width/2,y:b.top+b.height/2,k:parseFloat(getComputedStyle(brand).fontSize)/F};off()}
+over=(T-1.9)*1.25;if(over>.6)show();
 if(over>1.8){brand.style.visibility='visible';brand.style.opacity=ease((over-1.8)/.2)}
 if(over>2)cv.style.opacity=1-ease((over-2)/.2);if(over>2.2)return end()}
 draw();requestAnimationFrame(frame)}
