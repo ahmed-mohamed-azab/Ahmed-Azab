@@ -70,8 +70,10 @@ h1.gone span,.intro.gone{animation:none;opacity:0}
 button:hover{border-color:#d8471c}
 button[aria-pressed=true]{background:#d8471c;border-color:#d8471c;color:#000}
 .about h3{font-size:1.5rem}
-h1{font-size:clamp(2rem,11.8vw,13rem);white-space:nowrap}
+h1{font-size:clamp(min(11.8vw,3rem),8.7vw,9.6rem);white-space:nowrap}
+#work h2{font-size:clamp(2.4rem,4.9vw,4.6rem)}
 .intro{margin-left:0}
+@media(min-width:700.1px){.intro{max-width:none;font-size:clamp(1.35rem,2.3vw,2.2rem);line-height:1.1}}
 h1{position:relative;touch-action:pan-y}
 h1 span{width:fit-content;padding-right:.05em}
 h1 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
