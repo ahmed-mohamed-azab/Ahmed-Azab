@@ -362,7 +362,8 @@ addEventListener('touchmove', e => {
    arrows, the arrow keys and a swipe move to the next one. A click on a picture brings it closer. */
 const zoom = make('dialog'), reel = make('div', 'reel'), zn = make('span', 'n');
 zoom.id = 'zoom';
-const shots = r => $$('.im:not(.vid)>a', r);
+/* One entry for each picture; the two halves of a split drawing (.join) are shown as one. */
+const shots = r => $$('.im:not(.vid)>a', r).reduce((all, a) => { if (a.parentNode.matches('.join')) all[all.length - 1].push(a); else all.push([a]); return all; }, []);
 const spot = () => Math.round(reel.scrollLeft / (reel.clientWidth || 1));
 const zar = (label, d, by) => {
   const b = make('button', 'ar');
@@ -386,8 +387,8 @@ function look() {
   seen = Math.max(0, Math.min(list.length - 1, spot()));
   zn.textContent = `${pad(seen + 1)} / ${pad(list.length)}`;
   zars[0].disabled = seen === 0; zars[1].disabled = seen === list.length - 1;
-  list.slice(Math.max(0, seen - 1), seen + 3).forEach(f => { const i = f.firstChild; if (!i.hasAttribute('src')) i.src = i.dataset.src; });
-  zoom.setAttribute('aria-label', list[seen].firstChild.alt);
+  list.slice(Math.max(0, seen - 1), seen + 3).forEach(f => $$('img', f).forEach(i => { if (!i.hasAttribute('src')) i.src = i.dataset.src; }));
+  zoom.setAttribute('aria-label', $('img', list[seen]).alt.replace(', left half', ''));
 }
 const far = () => $$('.near', reel).forEach(f => f.classList.remove('near'));
 function turn(d) {
@@ -435,7 +436,7 @@ zoom.addEventListener('keydown', e => {
 /* On closing, the project stands at the picture that was last on screen. */
 zoom.addEventListener('close', () => {
   cancelAnimationFrame(fly); fly = 0; reel.classList.remove('fly');
-  const r = now, a = r && shots(r)[seen];
+  const r = now, a = r && (shots(r)[seen] || [])[0];
   reel.replaceChildren();
   if (!a) return;
   const list = stops(r), s = $('.strip', r);
@@ -446,16 +447,23 @@ zoom.addEventListener('close', () => {
 addEventListener('resize', () => { if (zoom.open) reel.scrollLeft = seen * reel.clientWidth; });
 function enlarge(a, r) {
   const list = shots(r), link = a.getAttribute('href');
-  reel.replaceChildren(...list.map(l => {
-    const small = $('img', l), i = new Image(), f = make('figure'), set = small.getAttribute('srcset');
-    i.width = small.getAttribute('width'); i.height = small.getAttribute('height'); i.alt = small.alt || name(r);
-    i.style.setProperty('--r', i.getAttribute('width') / i.getAttribute('height'));
-    i.dataset.src = !l.closest('.cover') ? l.getAttribute('href') : set ? set.split(',').pop().trim().split(' ')[0] : small.getAttribute('src');
-    f.append(i);
+  reel.replaceChildren(...list.map(set => {
+    const f = make('figure'), box = make('div');
+    let ratio = 0;
+    set.forEach(l => {
+      const small = $('img', l), i = new Image(), many = small.getAttribute('srcset'), w = small.getAttribute('width'), h = small.getAttribute('height');
+      i.width = w; i.height = h; i.alt = small.alt || name(r);
+      i.style.flexGrow = w / h;
+      ratio += w / h;
+      i.dataset.src = !l.closest('.cover') ? l.getAttribute('href') : many ? many.split(',').pop().trim().split(' ')[0] : small.getAttribute('src');
+      box.append(i);
+    });
+    box.style.setProperty('--r', ratio);
+    f.append(box);
     return f;
   }));
   zoom.showModal();
-  reel.scrollLeft = Math.max(0, list.includes(a) ? list.indexOf(a) : list.findIndex(l => l.getAttribute('href') === link)) * reel.clientWidth;
+  reel.scrollLeft = Math.max(0, list.findIndex(set => set.some(l => l === a || l.getAttribute('href') === link))) * reel.clientWidth;
   look();
   zcl.focus({ preventScroll: true });
 }
