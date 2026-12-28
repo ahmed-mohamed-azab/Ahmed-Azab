@@ -59,10 +59,16 @@ html{scroll-padding-top:5rem}
 #gw{overflow-x:clip;overflow-anchor:none}
 #g{padding-top:1.5rem;--c:min(30vh,24rem);--o:min(78vh,100vh - 10rem,78vw/1.4143);--gap:3rem;--k:1;--kk:1.3}
 .row{--h:calc(var(--c)*var(--k));position:relative;margin-bottom:2.5rem}
+.row.open{--h:var(--o)}
 .row.off{display:none}
 .strip{position:relative;display:flex;gap:var(--gap);overflow:hidden;width:150%;margin-left:-25%;padding-inline:calc(75% - var(--h)*.70715);scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .open>.strip{overflow-x:auto}
+.row:not(.open)>.strip,.fresh>.strip{overflow:visible}
+/* Up and down leaves the open project (see site.js), sideways slides. */
+.has{touch-action:pan-x pinch-zoom}.lock{touch-action:none}
+.ghosts{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.ghosts .ctl{height:3.5rem;opacity:1;visibility:visible}
 .it{position:relative;flex:none;height:var(--h)}
 .im>a{display:block;height:100%;aspect-ratio:1.4143;background:#d6d6d1;overflow:hidden}
 .im img{display:block;width:100%;height:100%;object-fit:cover}
@@ -72,21 +78,19 @@ html{scroll-padding-top:5rem}
 .vid img{opacity:.5}
 .vid span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(1.3rem,3vw,2.8rem);letter-spacing:-.035em;text-transform:uppercase}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.cover img{filter:grayscale(1);transition:filter .8s ease-in-out}
+.cover img{filter:grayscale(1);transition:filter 1.2s ease-in-out}
 .open .cover img,.cover>a:hover img,.cover>a:focus-visible img{filter:none}
 @media(hover:none){.cover img{filter:none}}
 .side{position:absolute;right:calc(100% + 1.75rem);top:0;width:calc(50vw - var(--h)*.70715 - 3.75rem);text-align:right;line-height:1.3}
 .side b{display:block;font-size:1.15rem;font-weight:500}
 .side>span{color:var(--soft)}
 .side dl{display:none}
-.side{transition:opacity .5s .7s ease-in-out}
-.tx{width:min(23rem,78vw);overflow-y:auto}
+.tx{width:min(23rem,78vw);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
 .tx p{margin:0 0 1.1rem}
 .tx dl{margin:0 0 1.5rem}.tx dt{font-size:.9rem;color:var(--soft)}.tx dd{margin:0 0 .5rem}
-.row:not(.open):not(.shut) .it:not(.cover){display:none}
-.shut .it:not(.cover){opacity:0;transition:opacity .25s}
-.ctl{display:flex;width:calc(var(--h)*1.4143);margin-inline:auto;justify-content:center;align-items:center;gap:1.25rem;height:0;overflow:hidden;opacity:0;visibility:hidden;font-size:.95rem;font-variant-numeric:tabular-nums;transition:height 1.3s cubic-bezier(.65,0,.35,1)}
-.open .ctl{height:3.5rem;opacity:1;visibility:visible;transition:height 1.3s cubic-bezier(.65,0,.35,1),opacity .6s .7s ease-in-out}
+.row:not(.open) .it:not(.cover){display:none}
+.ctl{display:flex;width:calc(var(--h)*1.4143);margin-inline:auto;justify-content:center;align-items:center;gap:1.25rem;height:0;overflow:hidden;opacity:0;visibility:hidden;font-size:.95rem;font-variant-numeric:tabular-nums}
+.open .ctl{height:3.5rem;opacity:1;visibility:visible}
 .cap,.cls{flex:1 1 0}.cls{text-align:right}
 .cap{line-height:1.3}.cap b{display:block;font-size:1.15rem;font-weight:500}.cap span{color:var(--soft)}
 .ctl button{color:inherit;font:inherit;cursor:pointer}
@@ -113,14 +117,14 @@ html{scroll-padding-top:5rem}
 #zoom img{display:block;width:max(100vw,1500px);height:auto}
 #zoom button{position:fixed;top:1rem;right:1rem;min-height:44px;padding:0 1rem;border:1px solid #000;background:var(--bg);color:#000;font:inherit;cursor:pointer}
 @media(prefers-reduced-motion:no-preference){
-.fresh .it:not(.cover){animation:slip 1.1s .5s var(--ease) both}
+.fresh .it:not(.cover){animation:slip .9s .6s ease-in-out both}
 #zoom[open] img{animation:grow .7s var(--ease)}
-@keyframes slip{from{opacity:0;transform:translateX(5rem)}}
+@keyframes slip{from{opacity:0;transform:translateX(3rem)}}
 @keyframes grow{from{opacity:0;transform:scale(.8)}}
 }
 @media(prefers-reduced-motion:reduce){.hd *,.row *{transition:none!important}}
 /* An open project has its name under the picture, where the bigger picture leaves room. */
-@media(min-width:1000.1px){.open .side{opacity:0;visibility:hidden;transition:opacity .4s ease-in-out,visibility 0s .4s}}
+@media(min-width:1000.1px){.open .side{width:calc(50vw - var(--c)*.70715 - 3.75rem);opacity:0;visibility:hidden}}
 @media(max-width:1000px){
 .ctl{width:auto}.cls{flex:none}
 #g{--kk:1;--c:min(38vh,calc(74vw/1.4143));--o:min(66vh,100vh - 12.5rem,92vw/1.4143);--gap:1rem}
