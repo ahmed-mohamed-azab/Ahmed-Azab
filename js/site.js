@@ -53,6 +53,7 @@ function mark(r) {
   $('.n', c).textContent = `${pad(n + 1)} / ${pad(list.length)}`;
   const [prev, next] = $$('.ar', c);
   prev.disabled = n === 0;
+  point();
   next.setAttribute('aria-label', n === list.length - 1 ? 'Open next project' : 'Next picture');
   $$('.vid iframe', r).forEach(f => { if (f.closest('.it') !== list[n]) f.remove(); });
 }
@@ -60,9 +61,10 @@ let slideId = 0;
 function slide(r, n) {
   const s = $('.strip', r), list = stops(r);
   if (n >= list.length) { if (at(r) === list.length - 1) return follow(r); n = list.length - 1; }
+  s.sliding = true;
   const id = ++slideId, i = list[Math.max(0, n)], from = s.scrollLeft, to = mid(s, i);
   r.want = Math.max(0, n);
-  tween(850, out, t => { if (id === slideId) s.scrollLeft = from + (to - from) * t; }).then(() => { if (id === slideId) { r.want = null; mark(r); } });
+  tween(850, out, t => { if (id === slideId) s.scrollLeft = from + (to - from) * t; }).then(() => { if (id === slideId) { r.want = null; s.sliding = false; mark(r); } });
 }
 const step = (r, d) => slide(r, (r.want ?? at(r)) + d);
 function follow(r) {
@@ -89,12 +91,23 @@ function controls(r) {
   c.append(ar('Previous picture', 'M21 12H4M11 5l-7 7 7 7', -1), ar('Next picture', 'M3 12h17M13 5l7 7-7 7', 1), n, cl);
   r.append(c);
   const s = $('.strip', r);
-  let raf = 0;
-  s.addEventListener('scroll', () => { raf = raf || requestAnimationFrame(() => { raf = 0; if (r === now) mark(r); }); }, { passive: true });
+  let raf = 0, idle = 0, held = false;
+  /* After a swipe, bring the nearest picture to the middle. */
+  const tidy = () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (r !== now || busy || held || s.sliding || x !== null) return;
+      const n = at(r);
+      if (Math.abs(mid(s, stops(r)[n]) - s.scrollLeft) > 3) slide(r, n);
+    }, 120);
+  };
+  s.addEventListener('touchstart', () => { held = true; slideId++; s.sliding = false; r.want = null; }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(t => s.addEventListener(t, () => { held = false; tidy(); }, { passive: true }));
+  s.addEventListener('scroll', () => { tidy(); raf = raf || requestAnimationFrame(() => { raf = 0; if (r === now) mark(r); }); }, { passive: true });
   /* Drag with the mouse, like pulling the strip along. */
   let x = null, moved = 0;
   s.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && r === now) { x = e.clientX; moved = 0; s.start = s.scrollLeft; } });
-  addEventListener('pointermove', e => { if (x === null) return; moved = e.clientX - x; if (Math.abs(moved) > 5) { slideId++; r.want = null; s.scrollLeft = s.start - moved; } });
+  addEventListener('pointermove', e => { if (x === null) return; moved = e.clientX - x; if (Math.abs(moved) > 5) { slideId++; s.sliding = false; r.want = null; s.scrollLeft = s.start - moved; } });
   addEventListener('pointerup', () => {
     if (x === null) return;
     x = null;
@@ -113,32 +126,37 @@ function height(r, v) {
 /* Grow one project and shrink another together, moving the page so the picture stays in view. */
 async function resize(grow, shrink) {
   const head = $('.hd').offsetHeight, parts = [], pin = grow || shrink;
+  const css = getComputedStyle(grid), K = parseFloat(css.getPropertyValue('--kk')), k0 = shrink ? K : 1, k1 = grow ? K : 1;
   const top = () => $('.cover', pin).getBoundingClientRect().top;
   const from = top();
   if (shrink) {
     const s = $('.strip', shrink);
     slideId++;
-    parts.push({ r: shrink, a: height(shrink, '--o'), b: height(shrink, '--c'), s, x: s.scrollLeft });
+    s.sliding = false;
+    parts.push({ r: shrink, a: height(shrink, '--o'), b: height(shrink, '--c') * k1, s, x: s.scrollLeft });
     shrink.classList.remove('open', 'fresh'); shrink.classList.add('shut');
   }
   if (grow) {
-    parts.push({ r: grow, a: height(grow, '--c'), b: height(grow, '--o') });
+    parts.push({ r: grow, a: height(grow, '--c') * k0, b: height(grow, '--o') });
     grow.classList.add('open', 'fresh');
   }
   const last = parts[parts.length - 1], to = head + Math.max(narrow.matches ? 70 : 20, (innerHeight - head - last.b) / 2);
   await tween(950, inOut, t => {
+    grid.style.setProperty('--k', k0 + (k1 - k0) * t);
     for (const p of parts) {
       p.r.style.setProperty('--h', p.a + (p.b - p.a) * t + 'px');
       if (p.s) p.s.scrollLeft = p.x * (1 - t);
     }
     scrollTo({ top: scrollY + top() - (from + (to - from) * t), behavior: 'instant' });
   });
-  for (const p of parts) p.r.style.setProperty('--h', p.r === grow ? 'var(--o)' : 'var(--c)');
+  grid.style.setProperty('--k', grow ? 'var(--kk)' : 1);
+  for (const p of parts) p.r === grow ? p.r.style.setProperty('--h', 'var(--o)') : p.r.style.removeProperty('--h');
   if (shrink) { shrink.classList.remove('shut'); $('.strip', shrink).scrollLeft = 0; $$('iframe', shrink).forEach(f => f.remove()); }
 }
 async function open(r, how) {
   if (busy || r === now) return;
   busy = true;
+  await settle();
   const h = href(r);
   try {
     const p = await load(h), was = now;
@@ -163,13 +181,17 @@ async function open(r, how) {
   } catch (e) { location.href = h; }
   busy = false;
 }
-function leave() {
-  if (busy || !now) return;
+/* Close and Back pressed during an animation wait for it to end. */
+const free = async () => { while (busy) await new Promise(f => setTimeout(f, 50)); };
+async function leave() {
+  await free();
+  if (!now) return;
   if (home) history.back(); else location.href = 'index.html#work';
 }
 async function close() {
   if (!now || busy) return;
   busy = true;
+  await settle();
   const r = now;
   now = null;
   document.title = title;
@@ -177,6 +199,55 @@ async function close() {
   $('.cover>a', r).focus({ preventScroll: true });
   history.scrollRestoration = 'auto';
   busy = false;
+}
+
+/* While the list is scrolled it zooms out, so more projects pass by for the same scroll. It zooms
+   back in when the scrolling stops. The list is scaled around a fixed point (y0) and what follows
+   or precedes it moves along; the page is scrolled so the middle of the screen stays put. */
+const wrap = $('#gw'), before = home ? [$('#top'), $('#work')] : [], after = home ? [$('#about'), $('footer')] : [$('footer')];
+let z = 1, goal = 1, y0 = 0, frame = 0, lastIn = 0, lastMove = 0, lastY = scrollY, run = 0, waiting = [];
+const box0 = () => { let t = 0; for (let e = wrap; e; e = e.offsetParent) t += e.offsetTop; return { t, h: wrap.offsetHeight }; };
+const seen = (y, s, b) => y < 0 ? y + y0 * (1 - s) : y > b.h ? y - (b.h - y0) * (1 - s) : y0 + s * (y - y0);
+const real = (v, s, b) => { const a = y0 * (1 - s), c = y0 + s * (b.h - y0); return v < a ? v - a : v > c ? v + (b.h - y0) * (1 - s) : y0 + (v - y0) / s; };
+function paint(b) {
+  const on = z < 1;
+  grid.style.transformOrigin = on ? `50% ${y0}px` : '';
+  grid.style.transform = on ? `scale(${z})` : '';
+  grid.style.willChange = on ? 'transform' : '';
+  before.forEach(e => { e.style.transform = on ? `translateY(${y0 * (1 - z)}px)` : ''; });
+  after.forEach(e => { e.style.transform = on ? `translateY(${-(b.h - y0) * (1 - z)}px)` : ''; });
+}
+function loop() {
+  const b = box0(), mid = scrollY + innerHeight / 2 - b.t, a = real(mid, z, b), t = performance.now();
+  if (goal < 1 && (t - lastMove > 170 || a < 0 || a > b.h)) goal = 1;
+  let s = z + (goal - z) * (goal < 1 ? .14 : .12);
+  if (Math.abs(goal - s) < .002) s = goal;
+  if (s !== z) {
+    const d = seen(a, s, b) - seen(a, z, b);
+    z = s;
+    paint(b);
+    if (Math.abs(d) > .01) scrollBy({ top: d, behavior: 'instant' });
+    lastY = scrollY;
+  }
+  if (z === 1 && goal === 1) { frame = 0; run = 0; waiting.splice(0).forEach(f => f()); } else frame = requestAnimationFrame(loop);
+}
+const settle = () => z === 1 && !frame ? Promise.resolve() : new Promise(f => { goal = 1; waiting.push(f); });
+if (!calm) {
+  ['wheel', 'touchmove'].forEach(t => addEventListener(t, () => { lastIn = performance.now(); }, { passive: true }));
+  addEventListener('scroll', () => {
+    const t = performance.now(), d = Math.abs(scrollY - lastY);
+    lastY = scrollY;
+    if (goal < 1) { lastMove = t; return; }
+    if (busy || waiting.length || t - lastIn > 140) return;
+    run = t - lastMove < 250 ? run + d : d;
+    lastMove = t;
+    if (run < 90) return;
+    const b = box0(), mid = scrollY + innerHeight / 2 - b.t;
+    if (z === 1) { if (mid < 0 || mid > b.h) return; y0 = mid; }
+    else { const a = real(mid, z, b); if (a < 0 || a > b.h) return; }
+    goal = narrow.matches ? .76 : .64;
+    frame = frame || requestAnimationFrame(loop);
+  }, { passive: true });
 }
 
 /* Larger view of one board */
@@ -197,10 +268,15 @@ function enlarge(a, e) {
 }
 
 grid.addEventListener('click', e => {
-  const a = e.target.closest('a'), r = a && a.closest('.row');
-  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
+  const a = e.target.closest('a'), r = e.target.closest('.row');
+  if (!r || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  if (a) e.preventDefault();
   if ($('.strip', r).dragged) return;
+  if (r === now && e.detail && mouse.matches && e.target.closest('.strip')) {
+    const z = zone(r, e.clientX);
+    if (z === 'prev' || z === 'next') return step(r, z === 'next' ? 1 : -1);
+  }
+  if (!a) return;
   if (r !== now) return void open(r);
   const i = a.closest('.it'), n = stops(r).indexOf(i);
   if (n !== at(r)) return slide(r, n);
@@ -208,6 +284,15 @@ grid.addEventListener('click', e => {
   else if (i.matches('.vid')) playVideo(a, i, r);
   else enlarge(a, e);
 });
+/* Beside the centred picture the pointer turns into an arrow, and a click slides. */
+const mouse = matchMedia('(hover: hover)');
+function zone(r, x) {
+  const n = at(r), b = stops(r)[n].getBoundingClientRect();
+  return x > b.right ? 'next' : x < b.left ? (n ? 'prev' : '') : 'mid';
+}
+let px = -1;
+const point = () => { if (now && px >= 0) now.dataset.cur = zone(now, px); };
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX; point(); } }, { passive: true });
 function playVideo(a, i, r) {
   const f = make('iframe');
   f.src = `https://www.youtube.com/embed/${a.dataset.id}?autoplay=1`;
@@ -220,7 +305,8 @@ function playVideo(a, i, r) {
   const a = e.target.closest('.row:not(.open) .cover>a');
   if (a) load(a.getAttribute('href')).catch(() => {});
 }, { passive: true }));
-addEventListener('popstate', e => {
+addEventListener('popstate', async e => {
+  await free();
   const h = e.state && e.state.project, r = h && rowOf(h);
   if (r) open(r, 'pop'); else if (home) close(); else location.reload();
 });

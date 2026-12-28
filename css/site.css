@@ -1,5 +1,5 @@
 /* Shared by the home page and the project pages: header, menu, search and the project list. */
-:root{--bg:#f3f3f0;--ink:#000;--soft:#5f5f59;--hot:#d8471c;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light}
+:root{--bg:#fff;--ink:#000;--soft:#5f5f59;--hot:#d8471c;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-padding-top:5rem}
 
@@ -29,10 +29,11 @@ html{scroll-padding-top:5rem}
 .logo .bars{position:relative;top:0;margin:0;order:-1;width:1.6rem;height:.9rem}
 .logo .bars i{transform:none}
 .logo[aria-expanded=true] #brand span:nth-child(n){transform:none}
+.menu a{padding:.6rem 0}
 }
-.menu{position:absolute;top:100%;left:0;min-width:15rem;padding-block:1rem 1.5rem;background:var(--bg);visibility:hidden;transition:visibility 0s .3s}
-.menu a{display:block;padding:.35rem 0;font-size:1.2rem;color:var(--soft);opacity:0;transform:translateX(-4rem);transition:transform .45s var(--ease),opacity .3s,color .15s}
-.menu.on{visibility:visible;transition:none}
+.hd .menu{position:absolute;top:100%;left:0;width:max-content;padding-block:.6rem .8rem;padding-right:1.5rem;background:var(--bg);border:solid #000;border-width:0 1px 1px 0;visibility:hidden;transition:visibility 0s .3s}
+.menu a{display:block;padding:.15rem 0;font-size:1.05rem;line-height:1.4;color:var(--soft);opacity:0;transform:translateX(-4rem);transition:transform .45s var(--ease),opacity .3s,color .15s}
+.hd .menu.on{visibility:visible;transition:none}
 .menu.on a{opacity:1;transform:none;transition-delay:calc(var(--i)*35ms),calc(var(--i)*35ms),0s}
 .hd .menu a:hover{color:#000;text-decoration:none}
 
@@ -53,11 +54,13 @@ html{scroll-padding-top:5rem}
 #hits button{margin-left:.75rem;padding:0;border:0;border-bottom:1px solid}
 #hits button:hover{color:var(--hot)}
 
-/* Project list. --c is a closed picture's height, --o an open one's. */
-#g{overflow:hidden;overflow:clip;overflow-anchor:none;padding-block:1.5rem 0;--c:min(38vh,26rem);--o:min(70vh,calc((100vw - 36rem)/1.4143));--gap:2.5rem}
-.row{--h:var(--c);position:relative;margin-bottom:2.5rem}
+/* Project list. --c is a closed picture's height, --o an open one's.
+   --k enlarges the closed ones to --kk while a project is open. */
+#gw{overflow-x:clip;overflow-anchor:none}
+#g{padding-top:1.5rem;--c:min(30vh,24rem);--o:min(74vh,calc((100vw - 32rem)/1.4143));--gap:3.5rem;--k:1;--kk:1.3}
+.row{--h:calc(var(--c)*var(--k));position:relative;margin-bottom:2.5rem}
 .row.off{display:none}
-.strip{position:relative;display:flex;gap:var(--gap);overflow:hidden;padding-inline:calc(50% - var(--h)*.70715);scrollbar-width:none}
+.strip{position:relative;display:flex;gap:var(--gap);overflow:hidden;width:150%;margin-left:-25%;padding-inline:calc(75% - var(--h)*.70715);scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .open>.strip{overflow-x:auto}
 .it{position:relative;flex:none;height:var(--h)}
@@ -71,7 +74,7 @@ html{scroll-padding-top:5rem}
 .open .cover img,.cover>a:hover img,.cover>a:focus-visible img{filter:none}
 @media(hover:none){.cover img{filter:none}}
 .side{position:absolute;right:calc(100% + 1.75rem);top:0;width:calc(50vw - var(--h)*.70715 - 3.75rem);text-align:right;line-height:1.3}
-.side b{display:block;font-size:1.25rem;font-weight:500;transition:font-size .6s var(--ease)}
+.side b{display:block;font-size:1.15rem;font-weight:500;transition:font-size .6s var(--ease)}
 .side>span{color:var(--soft)}
 .open .side b{font-size:1.6rem}
 .side dl{margin:2rem 0 0;opacity:0;transition:opacity .3s}
@@ -83,16 +86,29 @@ html{scroll-padding-top:5rem}
 .tx dl{display:none}
 .row:not(.open):not(.shut) .it:not(.cover){display:none}
 .shut .it:not(.cover){opacity:0;transition:opacity .25s}
-.ctl{display:flex;justify-content:center;align-items:center;gap:1.25rem;height:0;overflow:hidden;opacity:0;visibility:hidden;font-variant-numeric:tabular-nums}
-.open .ctl{height:4rem;opacity:1;visibility:visible;overflow:visible;transition:opacity .5s .5s}
+.ctl{display:flex;justify-content:center;align-items:center;gap:1.25rem;height:0;overflow:hidden;opacity:0;visibility:hidden;font-size:.95rem;font-variant-numeric:tabular-nums}
+.open .ctl{height:3.25rem;opacity:1;visibility:visible;transition:opacity .5s .5s}
+.open{margin-bottom:0}
 .ctl button{color:inherit;font:inherit;cursor:pointer}
 .ctl .cl{min-height:44px;padding:0;border:0;background:none;font-weight:500}
 .ctl .cl:hover{color:var(--hot)}
-.ctl .ar{position:absolute;top:calc(var(--h)/2 - 1.75rem);z-index:2;display:grid;place-items:center;width:3.5rem;height:3.5rem;padding:0;border:1px solid #000;background:var(--bg)}
-.ctl .ar:first-child{left:1.25rem}.ctl .ar:nth-child(2){right:1.25rem}
+.ctl .ar{display:grid;place-items:center;width:3rem;height:3rem;padding:0;border:1px solid #000;background:var(--bg)}
 .ctl .ar:disabled{visibility:hidden}
 .ar svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2}
-@media(hover:hover){.ctl .ar:hover{background:var(--hot);border-color:#000}}
+/* With a mouse the pointer itself is the arrow. The buttons stay for touch and for the keyboard. */
+@media(hover:hover){
+/* Out of the flow, so Close never moves under the pointer. */
+.ctl{position:relative}
+.ctl .ar{position:absolute;top:.25rem;left:calc(50% - 9rem);height:2.75rem}
+.ctl .ar+.ar{left:calc(50% + 6rem)}
+.ctl .ar:not(:focus-visible){clip-path:inset(50%);pointer-events:none}
+.ctl .ar:hover{border-color:#000}
+.open[data-cur=prev] .strip,.open[data-cur=prev] .strip *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56' fill='none'%3E%3Cpath d='M52 28H7M25 9L6 28l19 19' stroke='%23fff' stroke-width='9'/%3E%3Cpath d='M52 28H7M25 9L6 28l19 19' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") 28 28,w-resize}
+.open[data-cur=next] .strip,.open[data-cur=next] .strip *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56' fill='none'%3E%3Cpath d='M4 28h45M31 9l19 19-19 19' stroke='%23fff' stroke-width='9'/%3E%3Cpath d='M4 28h45M31 9l19 19-19 19' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") 28 28,e-resize}
+.open[data-cur=mid] .im:not(.cover):not(.vid)>a{cursor:zoom-in}
+.open[data-cur=mid] .cover>a{cursor:zoom-out}
+}
+@media(hover:none){.open .ctl{height:4rem}}
 #zoom{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:auto;overscroll-behavior:contain;cursor:zoom-out}
 #zoom img{display:block;width:max(100vw,1500px);height:auto}
 #zoom button{position:fixed;top:1rem;right:1rem;min-height:44px;padding:0 1rem;border:1px solid #000;background:var(--bg);color:#000;font:inherit;cursor:pointer}
@@ -104,18 +120,16 @@ html{scroll-padding-top:5rem}
 }
 @media(prefers-reduced-motion:reduce){.hd *,.row *{transition:none!important}}
 @media(max-width:1000px){
-#g{--c:min(38vh,calc(74vw/1.4143));--o:min(66vh,100vh - 12.5rem,92vw/1.4143);--gap:1rem}
+#g{--kk:1;--c:min(38vh,calc(74vw/1.4143));--o:min(66vh,100vh - 12.5rem,92vw/1.4143);--gap:1rem}
 .strip{padding-top:3.9rem}
 .side,.open .side{right:auto;left:0;top:auto;bottom:calc(100% + .6rem);width:100%;text-align:left}
 .side b,.open .side b{font-size:1.25rem}
 .side dl{display:none}
 .tx dl{display:block;margin:0 0 1.1rem}.tx dt{font-size:.9rem;color:var(--soft)}.tx dd{margin:0 0 .4rem}
-.ctl .ar{position:static;width:3rem;height:3rem}
 }
 @media(max-width:700px){
 .hd{grid-template-columns:auto 1fr}
 .hd .links{display:none}
 .find input{width:8rem;font-size:1rem}
-.menu{width:100%}
 .sug{width:14rem}
 }
