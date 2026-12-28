@@ -231,8 +231,9 @@ async function open(r, how) {
     controls(r);
     hold(true);
     history.scrollRestoration = 'manual';
-    if (how !== 'pop') (was ? history.replaceState : history.pushState).call(history, { project: h }, '', h);
+    /* The title first: Google Analytics counts the project when the address changes, under the title of that moment. */
     document.title = p.title;
+    if (how !== 'pop') (was ? history.replaceState : history.pushState).call(history, { project: h }, '', h);
     now = r;
     r.classList.add('on');
     await morph(r, was);
