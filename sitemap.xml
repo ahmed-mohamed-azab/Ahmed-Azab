@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
   <url>
     <loc>https://azabstudio.com/</loc>
   </url>
-
   <url>
-    <loc>https://azabstudio.com/portfolio.html</loc>
+    <loc>https://azabstudio.com/project-01.html</loc>
   </url>
-
   <url>
-    <loc>https://azabstudio.com/about.html</loc>
+    <loc>https://azabstudio.com/project-02.html</loc>
   </url>
-
+  <url>
+    <loc>https://azabstudio.com/project-03.html</loc>
+  </url>
+  <url>
+    <loc>https://azabstudio.com/project-04.html</loc>
+  </url>
+  <url>
+    <loc>https://azabstudio.com/project-05.html</loc>
+  </url>
+  <url>
+    <loc>https://azabstudio.com/project-06.html</loc>
+  </url>
 </urlset>
