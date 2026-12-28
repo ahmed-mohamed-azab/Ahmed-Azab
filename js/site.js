@@ -32,7 +32,8 @@ const load = h => {
 };
 let now = $('.row.open', grid), busy = false;
 
-const stops = r => $$('.it', r);
+/* Pictures that stand inside a board page get a slide of their own (.ph) only on narrow screens. */
+const stops = r => $$(narrow.matches ? '.it' : '.it:not(.ph)', r);
 const mid = (s, i) => i.offsetLeft + i.offsetWidth / 2 - s.clientWidth / 2;
 function at(r) {
   const s = $('.strip', r), list = stops(r);
@@ -167,7 +168,8 @@ async function morph(grow, shrink, glide) {
   }
   /* The final layout */
   still();
-  if (shrink) { shrink.classList.remove('open'); delete shrink.dataset.cur; $('.strip', shrink).scrollLeft = 0; $$('iframe', shrink).forEach(f => f.remove()); }
+  /* Back to the first picture while the strip can still scroll, so the project opens there next time. */
+  if (shrink) { $('.strip', shrink).scrollLeft = 0; shrink.classList.remove('open'); delete shrink.dataset.cur; $$('iframe', shrink).forEach(f => f.remove()); }
   if (grow) grow.classList.add('open', 'fresh');
   grid.classList.toggle('has', !!grow);
   grid.style.setProperty('--k', grow ? 'var(--kk)' : 1);

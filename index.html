@@ -44,9 +44,15 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .about p{max-width:40rem;margin-bottom:1.25rem}
 .about img{display:block;width:100%;max-width:26rem;height:auto;margin-top:2rem}
 .about .big{font-size:clamp(1.4rem,2.6vw,2.2rem);line-height:1.25}
+/* Portrait on the left, title, statement and biography beside it. */
+.me{grid-template-columns:min(26rem,38vw) 1fr;padding-top:0}
+.me img{margin-top:0}
+.me p{max-width:42rem;font-size:1.25rem}
+.me h2{margin-bottom:1.5rem;font-size:clamp(2.6rem,6vw,4.7rem);line-height:.76}
+.me .big{margin-bottom:1.75rem}
 footer{overflow-x:clip;border-top:1px solid;margin-top:7rem;padding-top:4rem}
 footer h2{font-size:25vw;padding-top:4rem;white-space:nowrap}
-@media(max-width:700px){.about{grid-template-columns:1fr}}
+@media(max-width:700px){.about{grid-template-columns:1fr}.me p{font-size:1.1rem}}
 @media(prefers-reduced-motion:no-preference){
 h1 span{animation:in .9s cubic-bezier(.5,0,.2,1) both}
 h1 span:nth-child(2){animation-delay:.15s}h1 span:nth-child(3){animation-delay:.3s}
@@ -127,9 +133,8 @@ h1 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </article>
 </div></div>
 <section class="w" id="about">
-<h2>About</h2>
-<div class="about"><div><p class="big">Sustainability is a core design principle for me, not a technical add-on.</p><img src="assets/images/web/portrait.jpg" width="800" height="1000" loading="lazy" alt="Portrait of Ahmed Azab"></div>
-<div><p>I’m an Applied AI Architect at mnml.ai and a Teaching Assistant at the Faculty of Engineering, Galala University. I work with parametric design, digital fabrication and AI-driven workflows, with close attention to environmental performance and heritage.</p><p>BSc in Architectural Design &amp; Digital Architecture, Galala University, July 2026. LEED® Green Associate™.</p></div></div>
+<div class="about me"><img src="assets/images/web/portrait.jpg" width="800" height="1000" loading="lazy" alt="Portrait of Ahmed Azab">
+<div><h2>About</h2><p class="big">Sustainability is a core design principle for Ahmed Azab, not a technical add-on.</p><p>Ahmed Azab is an Applied AI Architect at mnml.ai and a Teaching Assistant at the Faculty of Engineering, Galala University. Azab works with parametric design, digital fabrication and AI-driven workflows, with close attention to environmental performance and heritage.</p><p>BSc in Architectural Design &amp; Digital Architecture, Galala University, July 2026. LEED® Green Associate™.</p></div></div>
 <div class="about" id="experience"><h3>Experience</h3><div><p><b>Applied AI Architect</b><br>mnml.ai</p><p><b>Teaching Assistant</b><br>Galala University, from Oct 2026</p><p><b>Intern, Verform Engineering Consultancy</b><br>Jul to Sep 2025. Revit and Rhino modeling, renders, diagrams and sections for projects including Ras Hankorab and the Cairo Exhibition.</p><p><b>AI Integration Specialist, IWAN Design House</b><br>Aug to Sep 2024. AI-enhanced rendering with Stable Diffusion and ComfyUI.</p><p><b>Intern, SKP Architects</b><br>Jul to Sep 2024. LEED documentation for Cairo Business Plaza, New Administrative Capital.</p><p><b>Intern, Oriental Group Architects</b><br>Jul to Aug 2023. Rhino model of a hospital in Al Kharga and a website interface design.</p></div></div>
 <div class="about" id="awards"><h3>Awards</h3><div><p><b>Hussein Sabbour Creativity Awards</b><br>Reviving Baharya Oasis, 2024</p><p><b>Arch of The Place</b><br>Sohag Culture Center, 2023</p><p><b>3rd Prize, Entrepreneurship Competition</b><br>GU Egypt and NTU UK, 2023</p></div></div>
 <div class="about" id="skills"><h3>Skills</h3><div><p>AutoCAD, Revit, Rhino, Grasshopper, DesignBuilder, Ladybug, V-Ray, Lumion, D5 Render, Photoshop, Premiere Pro, After Effects, Stable Diffusion, ComfyUI, photography and videography.</p><p>Arabic (native), English (B2), German (A2).</p></div></div>
@@ -139,11 +144,12 @@ h1 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <script src="js/site.js"></script>
 <script>
 /* Text plays its entrance every time it comes into view. Once it is fully off screen it is set back,
-   on the side it left by, so it comes in from below when scrolling down and from above when scrolling up. */
+   on the side it left by, so it comes in from below when scrolling down and from above when scrolling up.
+   The document is named as the root, so this also works when the page is shown inside another site. */
 if('IntersectionObserver'in window){const o=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target.classList,top=e.target.matches('h1,.intro');
 if(e.intersectionRatio>=.12)top?c.remove('gone'):c.add('on');
-else if(!e.isIntersecting&&e.rootBounds){if(top)c.add('gone');else{c.remove('on');c.toggle('up',e.boundingClientRect.top<e.rootBounds.top)}}}),{threshold:[0,.12],rootMargin:'-60px 0px 0px'});
-document.querySelectorAll('h2,.about>*').forEach(el=>{el.classList.add('rv');o.observe(el)});
+else if(!e.isIntersecting){if(top)c.add('gone');else{c.remove('on');c.toggle('up',e.boundingClientRect.top<innerHeight/2)}}}),{root:document,threshold:[0,.12],rootMargin:'-60px 0px 0px'});
+document.querySelectorAll('h2,.about h3,.about p,.about img').forEach(el=>{el.classList.add('rv');o.observe(el)});
 document.querySelectorAll('h1,.intro').forEach(el=>o.observe(el))}
 const big=document.querySelector('footer h2');
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)addEventListener('scroll',()=>{const d=big.getBoundingClientRect().top-innerHeight;big.style.translate=Math.max(0,d+big.offsetHeight)*.8+'px 0'},{passive:true});
