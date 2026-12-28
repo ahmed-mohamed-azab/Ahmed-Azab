@@ -115,6 +115,10 @@ html{scroll-padding-top:5rem}
 .open[data-cur=mid] .pic{cursor:zoom-in}
 }
 @media(max-width:1000px){.pic{display:none}.bd .ar{font-size:1.5rem}.bd h2{margin-top:.2rem}}
+/* Arabic and English names of a project: one line each, bold, the same size. */
+.nm{width:min(27rem,84vw)}
+.nm .ar,.nm h2{font-size:min(1.25rem,3.95vw);line-height:1.5;white-space:nowrap}
+.nm h2{margin-bottom:.9rem;font-weight:800;letter-spacing:-.01em}
 .tx dl{margin:0 0 1.5rem}.tx dt{font-size:.9rem;color:var(--soft)}.tx dd{margin:0 0 .5rem}
 .row:not(.open) .it:not(.cover){display:none}
 .ctl{display:flex;width:calc(var(--h)*1.4143);margin-inline:auto;justify-content:center;align-items:center;gap:1.25rem;height:0;overflow:hidden;opacity:0;visibility:hidden;font-size:.95rem;font-variant-numeric:tabular-nums}
