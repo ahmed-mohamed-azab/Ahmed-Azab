@@ -5,8 +5,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = matchMedia('(max-width: 1000px)');
 const pad = n => String(n).padStart(2, '0');
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const inOut = t => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
-const out = t => 1 - (1 - t) ** 4;
+const inOut = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 const tween = (ms, ease, step) => new Promise(done => {
   if (calm) { step(1); return done(); }
   const t0 = performance.now();
@@ -20,7 +19,6 @@ const tween = (ms, ease, step) => new Promise(done => {
 /* ---- Menu ---- */
 const logo = $('.logo'), menu = $('.menu');
 const setMenu = on => { logo.setAttribute('aria-expanded', on); menu.classList.toggle('on', on); };
-$$('a', menu).forEach((a, i) => a.style.setProperty('--i', i));
 logo.addEventListener('click', () => setMenu(!menu.classList.contains('on')));
 menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
 
@@ -40,7 +38,7 @@ const load = h => {
 };
 let now = $('.row.open', grid), busy = false;
 
-const stops = r => $$('.it', r).filter(i => i.matches('.im') || narrow.matches);
+const stops = r => $$('.it', r);
 const mid = (s, i) => i.offsetLeft + i.offsetWidth / 2 - s.clientWidth / 2;
 function at(r) {
   const s = $('.strip', r), list = stops(r);
@@ -64,7 +62,7 @@ function slide(r, n) {
   s.sliding = true;
   const id = ++slideId, i = list[Math.max(0, n)], from = s.scrollLeft, to = mid(s, i);
   r.want = Math.max(0, n);
-  tween(850, out, t => { if (id === slideId) s.scrollLeft = from + (to - from) * t; }).then(() => { if (id === slideId) { r.want = null; s.sliding = false; mark(r); } });
+  tween(1100, inOut, t => { if (id === slideId) s.scrollLeft = from + (to - from) * t; }).then(() => { if (id === slideId) { r.want = null; s.sliding = false; mark(r); } });
 }
 const step = (r, d) => slide(r, (r.want ?? at(r)) + d);
 function follow(r) {
@@ -88,7 +86,10 @@ function controls(r) {
   cl.addEventListener('click', leave);
   const n = make('span', 'n');
   n.setAttribute('aria-live', 'polite');
-  c.append(ar('Previous picture', 'M21 12H4M11 5l-7 7 7 7', -1), ar('Next picture', 'M3 12h17M13 5l7 7-7 7', 1), n, cl);
+  const cap = make('div', 'cap'), cls = make('span', 'cls');
+  cap.append(make('b', '', name(r)), make('span', '', r.dataset.c));
+  cls.append(cl);
+  c.append(cap, ar('Previous picture', 'M21 12H4M11 5l-7 7 7 7', -1), ar('Next picture', 'M3 12h17M13 5l7 7-7 7', 1), n, cls);
   r.append(c);
   const s = $('.strip', r);
   let raf = 0, idle = 0, held = false;
@@ -140,8 +141,8 @@ async function resize(grow, shrink) {
     parts.push({ r: grow, a: height(grow, '--c') * k0, b: height(grow, '--o') });
     grow.classList.add('open', 'fresh');
   }
-  const last = parts[parts.length - 1], to = head + Math.max(narrow.matches ? 70 : 20, (innerHeight - head - last.b) / 2);
-  await tween(950, inOut, t => {
+  const last = parts[parts.length - 1], to = head + Math.max(narrow.matches ? 70 : 16, (innerHeight - head - last.b - (narrow.matches ? 0 : 56)) / 2);
+  await tween(1300, inOut, t => {
     grid.style.setProperty('--k', k0 + (k1 - k0) * t);
     for (const p of parts) {
       p.r.style.setProperty('--h', p.a + (p.b - p.a) * t + 'px');
@@ -162,8 +163,6 @@ async function open(r, how) {
     const p = await load(h), was = now;
     if (!r.full) {
       const src = document.importNode(p.row, true);
-      const dl = $('.side dl', src);
-      if (dl && !$('.side dl', r)) $('.side', r).append(dl);
       if (!$('.tx', r)) $('.strip', r).append(...$$('.it:not(.cover)', src));
       r.full = true;
     }
@@ -205,7 +204,7 @@ async function close() {
    back in when the scrolling stops. The list is scaled around a fixed point (y0) and what follows
    or precedes it moves along; the page is scrolled so the middle of the screen stays put. */
 const wrap = $('#gw'), before = home ? [$('#top'), $('#work')] : [], after = home ? [$('#about'), $('footer')] : [$('footer')];
-let z = 1, goal = 1, y0 = 0, frame = 0, lastIn = 0, lastMove = 0, lastY = scrollY, run = 0, waiting = [];
+let z = 1, goal = 1, y0 = 0, frame = 0, lastIn = 0, lastMove = 0, lastY = scrollY, run = 0, speed = 0, lastT = 0, waiting = [];
 const box0 = () => { let t = 0; for (let e = wrap; e; e = e.offsetParent) t += e.offsetTop; return { t, h: wrap.offsetHeight }; };
 const seen = (y, s, b) => y < 0 ? y + y0 * (1 - s) : y > b.h ? y - (b.h - y0) * (1 - s) : y0 + s * (y - y0);
 const real = (v, s, b) => { const a = y0 * (1 - s), c = y0 + s * (b.h - y0); return v < a ? v - a : v > c ? v + (b.h - y0) * (1 - s) : y0 + (v - y0) / s; };
@@ -219,9 +218,13 @@ function paint(b) {
 }
 function loop() {
   const b = box0(), mid = scrollY + innerHeight / 2 - b.t, a = real(mid, z, b), t = performance.now();
-  if (goal < 1 && (t - lastMove > 170 || a < 0 || a > b.h)) goal = 1;
-  let s = z + (goal - z) * (goal < 1 ? .14 : .12);
-  if (Math.abs(goal - s) < .002) s = goal;
+  if (goal < 1 && (t - lastMove > 240 || a < 0 || a > b.h)) goal = 1;
+  /* A damped spring: it starts softly, lands softly, and can turn around midway. */
+  const dt = Math.min(.04, (t - lastT) / 1000 || .016), k = waiting.length ? 11 : 6.5;
+  lastT = t;
+  speed += (k * k * (goal - z) - 2 * k * speed) * dt;
+  let s = z + speed * dt;
+  if (Math.abs(goal - s) < .0015 && Math.abs(speed) < .02) { s = goal; speed = 0; }
   if (s !== z) {
     const d = seen(a, s, b) - seen(a, z, b);
     z = s;
@@ -229,7 +232,7 @@ function loop() {
     if (Math.abs(d) > .01) scrollBy({ top: d, behavior: 'instant' });
     lastY = scrollY;
   }
-  if (z === 1 && goal === 1) { frame = 0; run = 0; waiting.splice(0).forEach(f => f()); } else frame = requestAnimationFrame(loop);
+  if (z === 1 && goal === 1) { frame = 0; run = 0; lastT = 0; waiting.splice(0).forEach(f => f()); } else frame = requestAnimationFrame(loop);
 }
 const settle = () => z === 1 && !frame ? Promise.resolve() : new Promise(f => { goal = 1; waiting.push(f); });
 if (!calm) {
