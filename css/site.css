@@ -24,12 +24,12 @@ html{scroll-padding-top:5rem}
 .logo[aria-expanded=true] #brand span:nth-child(odd){transform:translateX(-102%)}
 .logo[aria-expanded=true] #brand span:nth-child(2){transform:translateX(102%)}
 .logo[aria-expanded=true] .bars i{transform:none;transition-delay:.18s}
-@media(hover:hover){
+@media(hover:hover) and (pointer:fine){
 .logo:hover #brand span:nth-child(odd){transform:translateX(-102%)}
 .logo:hover #brand span:nth-child(2){transform:translateX(102%)}
 .logo:hover .bars i{transform:none;transition-delay:.18s}
 }
-@media(hover:none){
+@media not all and (hover:hover) and (pointer:fine){
 .logo .bars{position:relative;top:0;margin:0;order:-1;width:1.6rem;height:.9rem}
 .logo .bars i{transform:none}
 .logo[aria-expanded=true] #brand span:nth-child(n){transform:none}
@@ -65,7 +65,7 @@ html{scroll-padding-top:5rem}
 .row{--h:calc(var(--c)*var(--k));position:relative;margin-bottom:2.5rem}
 .row.open{--h:var(--o)}
 .row.off{display:none}
-.strip{position:relative;display:flex;gap:var(--gap);overflow:hidden;width:150%;margin-left:-25%;padding-inline:calc(75% - var(--h)*.70715);scrollbar-width:none}
+.strip{position:relative;display:flex;gap:var(--gap);overflow:hidden;width:150%;margin-left:-25%;padding-inline:calc(75% - var(--h)*.70715);scrollbar-width:none;overscroll-behavior-x:contain}
 .strip::-webkit-scrollbar{display:none}
 .open>.strip{overflow-x:auto}
 .row:not(.open)>.strip,.fresh>.strip{overflow:visible}
@@ -88,7 +88,7 @@ html{scroll-padding-top:5rem}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .cover img{filter:grayscale(1);transition:filter 1.2s ease-in-out}
 .open .cover img,.cover>a:hover img,.cover>a:focus-visible img{filter:none}
-@media(hover:none){.cover img{filter:none}}
+@media not all and (hover:hover) and (pointer:fine){.cover img{filter:none}.mids .row:not(.open,.lit) .cover img{filter:grayscale(1)}}
 .side{position:absolute;right:calc(100% + 1.75rem);top:0;width:calc(50vw - var(--h)*.70715 - 3.75rem);text-align:right;line-height:1.3}
 .side b{display:block;font-size:1.15rem;font-weight:500}
 .side>span{color:var(--soft)}
@@ -132,7 +132,7 @@ html{scroll-padding-top:5rem}
 .ctl .ar:disabled{visibility:hidden}
 .ar svg{width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:2}
 /* With a mouse the pointer itself is the arrow. The buttons stay for touch and for the keyboard. */
-@media(hover:hover){
+@media(hover:hover) and (pointer:fine){
 /* Out of the flow, so Close never moves under the pointer. */
 .ctl{position:relative}
 .ctl .ar{position:absolute;top:.25rem;left:calc(50% - 9rem);height:2.75rem}
@@ -143,7 +143,7 @@ html{scroll-padding-top:5rem}
 .open[data-cur=next] .strip,.open[data-cur=next] .strip *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='30' viewBox='0 0 34 30' fill='none'%3E%3Cpath d='M2.5 11.5h7v7h-7zM16.5 5.5v19L30 15z' stroke='%23fff' stroke-width='3.5'/%3E%3Cpath d='M2.5 11.5h7v7h-7zM16.5 5.5v19L30 15z' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") 6 15,e-resize}
 .open[data-cur=mid] .im:not(.vid)>a{cursor:zoom-in}
 }
-@media(hover:none){.open .ctl{height:4rem}}
+@media not all and (hover:hover) and (pointer:fine){.open .ctl{height:4rem}}
 /* Full screen pictures: each one whole, side by side. */
 #zoom{--mx:clamp(1.25rem,5vw,5rem);--my:clamp(1.25rem,5vh,3.5rem);width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:hidden;overscroll-behavior:contain}
 .reel{position:relative;display:flex;height:calc(100% - 3.5rem);overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}

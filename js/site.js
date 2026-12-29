@@ -12,11 +12,15 @@ if (entry && entry.type === 'reload') {
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = matchMedia('(max-width: 1000px)');
+/* Some Android phones claim that a finger can hover, so ask for a precise pointer too. */
+const mouse = matchMedia('(hover: hover) and (pointer: fine)');
 const pad = n => String(n).padStart(2, '0');
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 /* Every move below is a transform (or a fade) handed to the browser as one animation. The page is laid
    out once, in its final state, so nothing is re-measured or rounded to whole pixels on the way. */
 const SOFT = 'cubic-bezier(.45,0,.4,1)';
+/* The end of a move. Never wait for longer than it lasts: a cancelled or stalled animation must not lock the page. */
+const over = (all, ms) => Promise.race([Promise.all(all.map(a => a.finished)).catch(() => {}), new Promise(f => setTimeout(f, ms + 500))]);
 const play = (el, frames, duration, easing = SOFT, more) => el.animate(frames, { duration, easing, fill: 'backwards', ...more });
 
 /* ---- Menu ---- */
@@ -80,7 +84,9 @@ function slide(r, n) {
   s.scrollLeft = mid(s, list[Math.max(0, n)]);
   mark(r);
   const to = s.scrollLeft, d = to - from, w = s.clientWidth;
-  if (calm || Math.abs(d) < 1) return;
+  if (Math.abs(d) < 1) return;
+  /* With reduced motion set on the device, things fade instead of travelling. */
+  if (calm) return void play(s, { opacity: [0, 1] }, 450, 'ease-out');
   const near = list.filter(i => { const a = i.offsetLeft - Math.max(from, to), b = i.offsetLeft + i.offsetWidth - Math.min(from, to); return b > 0 && a < w; });
   const mine = near.map(i => play(i, [{ transform: `translateX(${d}px)` }, { transform: 'none' }], 1300, v ? `cubic-bezier(.3,${.3 * Math.max(0, Math.min(3, -v * 1300 / d))},.4,1)` : SOFT));
   run = mine;
@@ -189,7 +195,7 @@ async function morph(grow, shrink, glide) {
   const to = end ? head + 24 - size * .6 : head + Math.max(narrow.matches ? 70 : 16, (H - head - size - (grow && !narrow.matches ? 56 : 0)) / 2);
   scrollTo({ top: Math.round(scrollY + $('.cover', pin).getBoundingClientRect().top - to), behavior: 'instant' });
   if (grow) mark(grow);
-  if (calm) { if (grow) grow.classList.remove('fresh'); return; }
+  if (calm) { if (grow) grow.classList.remove('fresh'); return over([play(grid, { opacity: [0, 1] }, 600, 'ease-out')], 600); }
   const E = rects(), ms = 1500, all = [], near = (a, b, h) => Math.min(a, b) < H + 100 && Math.max(a, b) + h > -100;
   const go = (el, x, y, k, origin) => { el.style.transformOrigin = origin; all.push(play(el, [{ transform: `translate(${x}px,${y}px) scale(${k})` }, { transform: 'none' }], ms)); };
   list.forEach(r => {
@@ -211,12 +217,16 @@ async function morph(grow, shrink, glide) {
       all.push(play(g, { opacity: i === n ? [1, 1, 0] : i < 0 ? [1, 0, 0, 0, 0] : [1, 0, 0] }, ms, 'ease-in-out', { fill: 'both' }));
     });
   }
-  await Promise.all(all.map(a => a.finished));
+  await over(all, ms);
   layer.remove();
   if (grow) grow.classList.remove('fresh');
 }
+let want = null;
 async function open(r, how) {
-  if (busy || r === now) return;
+  /* A tap while something is still opening or closing waits its turn. The last tap wins. */
+  if (busy) { want = r; await free(); if (want !== r) return; }
+  want = null;
+  if (r === now) return;
   busy = true;
   grid.classList.add('lock');
   const h = href(r);
@@ -227,7 +237,7 @@ async function open(r, how) {
       if (!$('.tx', r)) $('.strip', r).append(...$$('.it:not(.cover)', src));
       r.full = true;
     }
-    if (!home && !r.nextElementSibling && p.next) grid.append(document.importNode(p.next, true));
+    if (!home && !r.nextElementSibling && p.next) { grid.append(document.importNode(p.next, true)); lit(r.nextElementSibling); }
     controls(r);
     hold(true);
     history.scrollRestoration = 'manual';
@@ -485,8 +495,11 @@ grid.addEventListener('click', e => {
   if (i.matches('.vid')) playVideo(a, i, r);
   else enlarge(a, r);
 });
+/* Without a mouse there is nothing to hover with: the project in the middle of the screen gets its colours. */
+const mids = !mouse.matches && 'IntersectionObserver' in window && new IntersectionObserver(es => es.forEach(e => e.target.closest('.row').classList.toggle('lit', e.isIntersecting)), { rootMargin: '-42% 0px -42% 0px' });
+const lit = r => { if (mids) mids.observe($('.cover', r)); };
+if (mids) { grid.classList.add('mids'); rows().forEach(lit); }
 /* Beside the centred picture the pointer turns into an arrow, and a click slides. */
-const mouse = matchMedia('(hover: hover)');
 function zone(r, x) {
   const n = at(r), s = $('.strip', r).getBoundingClientRect(), d = x - s.left - s.width / 2, w = stops(r)[n].offsetWidth / 2;
   return d > w ? 'next' : d < -w ? (n ? 'prev' : '') : 'mid';
