@@ -260,33 +260,34 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)addEventListener('scr
 /* Loading screen: loose orange dots gather into the name, then the name's dots fly to the logo. A click or a key skips it. */
 (()=>{const o=document.getElementById('intro'),brand=document.getElementById('brand'),word=o.querySelector('span'),bg=o.querySelector('i'),body=document.body;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(location.hash||!o.animate){o.remove();return}
+/* A link to a section skips it, but only from inside the site: a phone that reopens an old tab plays it. */
+if(location.hash&&document.referrer.startsWith(location.origin)||!o.animate){o.remove();return}
 body.classList.add('wait');
-let done=false,shown=false;
+let done=false,shown=false,cvs=null;
 const end=()=>{if(done)return;done=true;o.remove();body.classList.remove('wait');brand.style.visibility=brand.style.opacity='';removeEventListener('keydown',end)};
 /* The page underneath starts and can be used while the dots are still flying. */
 const show=()=>{if(shown)return;shown=true;body.classList.remove('wait');brand.style.visibility='hidden';o.style.pointerEvents='none'};
-o.addEventListener('click',end);addEventListener('keydown',end);
-/* Reduced motion: the name fades in and the layer fades out. */
-function fade(){word.style.visibility='visible';word.animate([{opacity:0},{opacity:1}],{duration:600});
-setTimeout(()=>{if(done)return;show();brand.style.visibility='';o.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=end},1200)}
-/* Without WebGL: the plain name moves to the logo. */
-function plain(){word.style.visibility='visible';word.animate([{opacity:0},{opacity:1}],{duration:500});
+const born=performance.now();o.addEventListener('click',()=>{if(performance.now()-born>700)end()});addEventListener('keydown',end);
+/* If the dots can't be drawn at all: the plain name moves to the logo. */
+function plain(){cvs&&cvs.remove();word.style.visibility='visible';word.animate([{opacity:0},{opacity:1}],{duration:500});
 setTimeout(()=>{if(done)return;const a=word.getBoundingClientRect(),b=brand.getBoundingClientRect(),opt={duration:1100,easing:'cubic-bezier(.76,0,.24,1)',fill:'forwards'};
 show();bg.animate([{opacity:1},{opacity:0}],opt);
 word.animate([{transform:'none'},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(${b.width/a.width})`}],opt).onfinish=end},1300)}
-function dots(){const {sin,cos,min,max,hypot,PI,floor,ceil,random:rnd}=Math,cv=document.createElement('canvas'),gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
-if(!gl)return false;
-const sh=(k,s)=>{const q=gl.createShader(k);gl.shaderSource(q,s);gl.compileShader(q);return q},pr=gl.createProgram();
+/* With WebGL, or on a plain canvas with fewer, larger dots where a phone refuses it.
+   Reduced motion: the dots gather from close by, and dissolve in place instead of flying to the logo. */
+function dots(flat){const {sin,cos,min,max,hypot,PI,floor,ceil,random:rnd}=Math,cv=document.createElement('canvas'),gl=flat?null:cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false}),p2=flat?cv.getContext('2d'):null;
+if(!gl&&!p2)return false;let pr;
+if(gl){const sh=(k,s)=>{const q=gl.createShader(k);gl.shaderSource(q,s);gl.compileShader(q);return q};pr=gl.createProgram();
 gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec4 a;uniform vec2 R;uniform float D;varying float k,r;void main(){r=a.z*D;k=a.w;gl_Position=vec4(a.x/R.x*2.-1.,1.-a.y/R.y*2.,0,1.);gl_PointSize=r*2.+2.;}'));
 gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying float k,r;void main(){float d=length(gl_PointCoord-.5)*(r*2.+2.);float a=clamp(r+.5-d,0.,1.);vec3 c=mix(vec3(0),vec3(.847,.278,.11),smoothstep(.12,.42,k));gl_FragColor=vec4(c,1)*a;}'));
 gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;
 gl.useProgram(pr);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-const at=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,4,gl.FLOAT,false,0,0);
+const at=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,4,gl.FLOAT,false,0,0)}
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t),io=t=>t<=0?0:t>=1?1:t<.5?8*t**4:1-(2-2*t)**4/2;
 /* A grid of dots over the whole screen; those that fall on the letters make the name, the others join them. */
-const page=document.documentElement,vw=page.clientWidth,W=o.clientWidth,H=o.clientHeight,D=min(2,devicePixelRatio||1),cx=W/2,cy=H/2,F=min(W*(W<H?.15:.13),H*.4),step=max(3.4,F/25,Math.sqrt(W*H/30000));
-cv.width=W*D;cv.height=H*D;cv.style.width=W+'px';cv.style.height=H+'px';gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(gl.getUniformLocation(pr,'R'),W,H);gl.uniform1f(gl.getUniformLocation(pr,'D'),D);
+const page=document.documentElement,vw=page.clientWidth,W=o.clientWidth,H=o.clientHeight,D=min(2,devicePixelRatio||1),cx=W/2,cy=H/2,F=min(W*(W<H?.15:.13),H*.4),step=max(3.4,F/25,Math.sqrt(W*H/30000))*(flat?1.5:1);
+cv.width=W*D;cv.height=H*D;cv.style.width=W+'px';cv.style.height=H+'px';
+if(gl){gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(gl.getUniformLocation(pr,'R'),W,H);gl.uniform1f(gl.getUniformLocation(pr,'D'),D)}else p2.setTransform(D,0,0,D,0,0);
 const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true}),font=getComputedStyle(word);
 g.font=`800 ${F}px "Inter Tight",Helvetica,Arial,sans-serif`;g.textAlign='center';
 if('letterSpacing' in g){g.letterSpacing=-.035*F+'px';g.fillText('AZAB STUDIO',cx-.0175*F,cy+.364*F)}
@@ -297,26 +298,30 @@ for(let j=0,i=0;j<ny;j++)for(let q=0;q<nx;q++,i++){const x=HX[i]=ox+q*step,y=HY[
 if(!names.length)return false;
 const GX=HX.slice(),GY=HY.slice();
 for(let i=0;i<N;i++){const t=rnd()*2*PI,d=hypot(W,H)*(.1+.6*Math.sqrt(rnd()));X[i]=cx+d*cos(t);Y[i]=cy+d*sin(t)*.8;K[i]=1;Q[i]=rnd();
-if(!NM[i]){const n=names[floor(rnd()*names.length)];HX[i]=GX[n]+(rnd()-.5)*step*.5;HY[i]=GY[n]+(rnd()-.5)*step*.5}}
+if(!NM[i]){const n=names[floor(rnd()*names.length)];HX[i]=GX[n]+(rnd()-.5)*step*.5;HY[i]=GY[n]+(rnd()-.5)*step*.5}
+if(calm){const n=F*.9*Math.sqrt(rnd());X[i]=HX[i]+n*cos(t);Y[i]=HY[i]+n*sin(t)}}
 let T=0,over=0,goal=null,mx=-1e4,my=-1e4;
 /* One sixtieth of a second. w: how far a dot is on its way from loose (0) to the letters (1). */
 function tick(){T+=1/60;const R=max(60,F*(W<H?1.7:1.05));
 for(let i=0;i<N;i++){const x=X[i],y=Y[i],hx=HX[i],hy=HY[i],q=Q[i];let hot=0,vx=VX[i],vy=VY[i];
 if(mx>-9e3){const dx=x-mx,dy=y-my,d=hypot(dx,dy)||1,n=1-d/R;if(n>0){vx+=dx/d*n*1.9;vy+=dy/d*n*1.9}hot=max(0,1-hypot(hx-mx,hy-my)/R)}
 const w=ease((T-.12-.6*q)/.85),b=1-w,sp=.09*w*w,dr=.985-.185*w;
-if(b){hot=max(hot,min(1,hypot(hx-x,hy-y)/(F*.3)));vx+=.2*b*(sin(y*.009+T*2.1)+(cy-y)/H*.9);vy+=.2*b*(cos(x*.008-T*1.7)+(x-cx)/W*1.1)}
+if(b){hot=max(hot,min(1,hypot(hx-x,hy-y)/(F*.3)));const go=calm?.05:.2;vx+=go*b*(sin(y*.009+T*2.1)+(cy-y)/H*.9);vy+=go*b*(cos(x*.008-T*1.7)+(x-cx)/W*1.1)}
 VX[i]=vx=(vx+(hx-x)*sp)*dr;VY[i]=vy=(vy+(hy-y)*sp)*dr;X[i]=x+vx;Y[i]=y+vy;K[i]+=(hot-K[i])*(hot>K[i]?.3:.11);
 if(!over)S[i]+=(step*(.4*(1-w*w)+(NM[i]?.58:.22)*w*w)-S[i])*.12}}
 function draw(){const e=over,far=hypot(W,H)/2;let n=0;
 for(let i=0;i<N;i++){let x=X[i],y=Y[i],r=S[i],k=K[i];
 if(e){const u=ease((e-.45*hypot(HX[i]-cx,HY[i]-cy)/far)/.42);
-if(NM[i]){r=r*(1-u)+step*.56*u;k=max(k,sin(PI*u)*.9);const m=io((e-.72-.16*Q[i])/1.05);x+=(goal.x+(HX[i]-cx)*goal.k-x)*m;y+=(goal.y+(HY[i]-cy)*goal.k-y)*m;r*=1+(goal.k*1.25-1)*m}
+if(NM[i]){r=r*(1-u)+step*.56*u;k=max(k,sin(PI*u)*.9);const m=calm?0:io((e-.72-.16*Q[i])/1.05);if(calm)r*=1-ease((e-.6-.5*Q[i])/.7);x+=(goal.x+(HX[i]-cx)*goal.k-x)*m;y+=(goal.y+(HY[i]-cy)*goal.k-y)*m;r*=1+(goal.k*1.25-1)*m}
 else{k=max(k,sin(PI*u));r*=1-u}}
 if(r>.06){buf[n++]=x;buf[n++]=y;buf[n++]=r;buf[n++]=k}}
-const v=1-ease((e-.55)/.6);gl.clearColor(v,v,v,v);gl.clear(gl.COLOR_BUFFER_BIT);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,n),gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,n/4)}
+const v=1-ease((e-.55)/.6);if(!gl){p2.clearRect(0,0,W,H);p2.fillStyle=`rgba(255,255,255,${v})`;p2.fillRect(0,0,W,H);
+for(let c=0;c<4;c++){p2.beginPath();for(let i=0;i<n;i+=4){const k=ease((buf[i+3]-.12)/.3);if(min(3,floor(k*4))!==c)continue;const r=buf[i+2];p2.moveTo(buf[i]+r,buf[i+1]);p2.arc(buf[i],buf[i+1],r,0,6.283)}
+const q=c/3;p2.fillStyle=`rgb(${216*q},${71*q},${28*q})`;p2.fill()}return}
+gl.clearColor(v,v,v,v);gl.clear(gl.COLOR_BUFFER_BIT);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,n),gl.DYNAMIC_DRAW);gl.drawArrays(gl.POINTS,0,n/4)}
 const move=e=>{mx=e.clientX;my=e.clientY},off=()=>{mx=my=-1e4};
 o.addEventListener('pointermove',move,{passive:true});o.addEventListener('pointerleave',off);
-cv.addEventListener('webglcontextlost',end);
+cv.addEventListener('webglcontextlost',()=>{if(done)return;if(T<1.9){done=true;setTimeout(()=>{done=false;cv.remove();if(!dots(true))plain()})}else end()});
 let prev=0,lag=0,spent=0;
 function frame(now){if(done)return;
 /* Only a real change of width (a turned phone) ends it. A scrollbar coming back, or iPhone's own small changes, do not. */
@@ -325,11 +330,12 @@ const dt=prev?min(.05,(now-prev)/1000):0;if(prev)spent+=min(.5,(now-prev)/1000);
 lag+=dt;let n=0;while(lag>=1/60&&n++<3){tick();lag-=1/60}if(lag>.05)lag=0;
 if(T>1.9){if(!goal){const b=brand.getBoundingClientRect();goal={x:b.left+b.width/2,y:b.top+b.height/2,k:parseFloat(getComputedStyle(brand).fontSize)/F};off()}
 over=(T-1.9)*1.25;if(over>.6)show();
-if(over>1.8){brand.style.visibility='visible';brand.style.opacity=ease((over-1.8)/.2)}
+if(over>(calm?.9:1.8)&&!brand.dataset.in){brand.dataset.in=1;if(calm)brand.style.visibility='visible'}
+if(!calm&&over>1.8){brand.style.visibility='visible';brand.style.opacity=ease((over-1.8)/.2)}
 if(over>2)cv.style.opacity=1-ease((over-2)/.2);if(over>2.2)return end()}
 draw();requestAnimationFrame(frame)}
-draw();o.append(cv);bg.style.opacity=0;requestAnimationFrame(frame);return true}
-Promise.race([document.fonts.load('800 100px "Inter Tight"','AZAB STUDIO').catch(()=>0),new Promise(r=>setTimeout(r,1500))]).then(()=>{if(done)return;if(calm)return fade();let ok=false;try{ok=dots()}catch(e){}if(!ok)plain()})})();
+draw();o.append(cvs=cv);bg.style.opacity=0;requestAnimationFrame(frame);return true}
+Promise.race([document.fonts.load('800 100px "Inter Tight"','AZAB STUDIO').catch(()=>0),new Promise(r=>setTimeout(r,1500))]).then(()=>{if(done)return;for(const flat of [false,true]){try{if(dots(flat))return}catch(e){}}plain()})})();
 </script>
 <script>
 (()=>{const h=document.querySelector('h1'),sp=h.querySelector('span');
