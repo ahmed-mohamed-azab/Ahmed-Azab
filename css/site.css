@@ -58,7 +58,7 @@ html{scroll-padding-top:5rem}
 #hits button{margin-left:.75rem;padding:0;border:0;border-bottom:1px solid}
 #hits button:hover{color:var(--hot)}
 
-picture{display:contents}
+picture{display:contents}picture>source{display:none}
 
 /* Project list. --c is a closed picture's height, --o an open one's.
    --k enlarges the closed ones to --kk while a project is open. */
