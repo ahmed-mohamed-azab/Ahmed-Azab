@@ -284,63 +284,68 @@ async function close() {
   busy = false;
 }
 
-/* While the list is scrolled it zooms out, so more projects pass by for the same scroll, and it zooms back
-   in once the scrolling has stopped. The list is scaled around one fixed point (oy) and what stands before
-   and after it closes the gap. The page itself is never scrolled while the reader is scrolling: that would
-   work against the browser and shake. */
+/* The faster the list is scrolled, the further it zooms out, and as soon as the scrolling stops it eases
+   back. One loop follows the scrolling: `heat` is how much was scrolled lately, `size` the scale on screen
+   (a spring, so it never starts or stops abruptly) and `lift` how far the list's top stands from its place.
+   Each change of size keeps the middle of the screen still. The page itself is only ever scrolled once the
+   reader has stopped, and then together with the list, so nothing shows. */
 const wrap = $('#gw'), before = home ? [$('#top'), $('#work')] : [], after = home ? [$('#about'), $('footer')] : [$('footer')];
-let oy = 0, out = false, anims = [], lastIn = 0, lastMove = 0, lastY = scrollY, went = 0, idle = 0, touching = false;
+let size = 1, speed = 0, lift = 0, heat = 0, pivot = null, loop = 0, tick = 0, lastIn = 0, lastMove = 0, lastY = scrollY, touching = false;
 const box0 = () => { let t = 0; for (let e = wrap; e; e = e.offsetParent) t += e.offsetTop; return { t, h: wrap.offsetHeight }; };
-const scale = () => anims.length ? new DOMMatrix(getComputedStyle(grid).transform).a : 1;
-/* The place in the full-size list that shows at height v of the zoomed one. */
-const real = (v, s, b) => { const a = oy * (1 - s), c = oy + s * (b.h - oy); return v < a ? v - a : v > c ? v + (b.h - oy) * (1 - s) : oy + (v - oy) / s; };
-function still() { anims.splice(0).forEach(a => a.cancel()); grid.style.transformOrigin = ''; out = false; clearTimeout(idle); }
-function scaleTo(from, to, ms, b) {
-  const old = anims, o = { fill: 'both' };
-  grid.style.transformOrigin = `50% ${oy}px`;
-  const y = (e, k) => play(e, [{ transform: `translateY(${k * (1 - from)}px)` }, { transform: `translateY(${k * (1 - to)}px)` }], ms, SOFT, o);
-  const mine = anims = [play(grid, [{ transform: `scale(${from})` }, { transform: `scale(${to})` }], ms, SOFT, o), ...before.map(e => y(e, oy)), ...after.map(e => y(e, oy - b.h))];
-  old.forEach(a => a.cancel());
-  if (to === 1) mine[0].finished.then(() => { if (anims === mine) still(); }, () => {});
+const scale = () => size;
+function still() {
+  cancelAnimationFrame(loop);
+  loop = 0; size = 1; speed = lift = heat = 0; pivot = null;
+  [grid, ...before, ...after].forEach(e => { e.style.transform = e.style.transformOrigin = e.style.willChange = ''; });
 }
-function zoomOut() {
-  const b = box0(), s = scale();
-  if (s > .999) { oy = scrollY + innerHeight / 2 - b.t; if (oy < 0 || oy > b.h) return; }
-  out = true;
-  scaleTo(s, narrow.matches ? .76 : .64, 1200, b);
+function paint(h) {
+  grid.style.transformOrigin = '50% 0';
+  grid.style.transform = `translateY(${lift}px) scale(${size})`;
+  before.forEach(e => { e.style.transform = `translateY(${lift}px)`; });
+  after.forEach(e => { e.style.transform = `translateY(${lift + (size - 1) * h}px)`; });
 }
-function zoomIn() {
-  if (!out) return;
-  const b = box0(), s = scale(), y0 = scrollY, h = innerHeight / 2;
-  if (s > .999) return still();
-  /* Move the fixed point to the middle of the screen. Page and list jump together, so nothing shows. */
-  const y1 = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, Math.round(real(y0 + h - b.t, s, b) + b.t - h)));
-  oy += (y1 - y0) / (1 - s);
-  out = false;
-  scaleTo(s, 1, 1300, b);
-  lastY = y1;
-  scrollTo({ top: y1, behavior: 'instant' });
+/* Scroll the page to where the middle of the screen will be at full size, and move the list along with it. */
+function settle(b) {
+  const h = innerHeight / 2, v = scrollY + h - b.t, end = lift + size * b.h;
+  const y = v < lift ? v - lift : v > end ? v - end + b.h : (v - lift) / size, y0 = scrollY;
+  const y1 = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, y + b.t - h));
+  if (Math.abs(y1 - y0) >= 1) { scrollTo({ top: y1, behavior: 'instant' }); lastY = scrollY; lift += lastY - y0; }
 }
-const rested = () => { clearTimeout(idle); idle = setTimeout(() => touching ? rested() : zoomIn(), 420); };
+function zooming(t) {
+  const dt = Math.min(.05, Math.max(.001, (t - tick) / 1000)), b = box0(), v = scrollY + innerHeight / 2 - b.t, low = narrow.matches ? .76 : .64;
+  tick = t;
+  heat *= Math.exp(-dt / .25);
+  const rest = performance.now() - lastMove > 130, outside = v < lift || v > lift + size * b.h;
+  if (rest && !touching) { if (pivot === null) { settle(b); pivot = size < .999 ? lift / (1 - size) : 0; } }
+  else { pivot = null; if (outside) settle(b); }
+  const u = Math.max(0, Math.min(1, (heat - 60) / 210)), goal = rest || outside ? 1 : 1 - (1 - low) * u * u * (3 - 2 * u), w = goal < size ? 11 : 6.5, old = size;
+  for (let i = 0; i < 4; i++) { speed += (w * w * (goal - size) - 2 * w * speed) * dt / 4; size = Math.min(1, size + speed * dt / 4); }
+  if (rest && size > .9995 && !touching) return still();
+  const m = scrollY + innerHeight / 2 - b.t;
+  if (pivot !== null) lift = pivot * (1 - size);
+  else if (m > lift + old * b.h) lift += (old - size) * b.h;
+  else if (m >= lift) lift = m - size * (m - lift) / old;
+  paint(b.h);
+  loop = requestAnimationFrame(zooming);
+}
 ['wheel', 'touchmove', 'keydown'].forEach(t => addEventListener(t, () => { lastIn = performance.now(); }, { passive: true }));
 addEventListener('touchstart', () => { touching = true; }, { passive: true });
 ['touchend', 'touchcancel'].forEach(t => addEventListener(t, e => { touching = e.touches.length > 0; }, { passive: true }));
 addEventListener('scroll', () => {
   const t = performance.now(), d = scrollY - lastY;
   lastY = scrollY;
-  if (busy) return;
+  if (busy || !d) return;
   if (now) { if (t - lastIn < 1000 && Math.abs(scrollY - rest) > 60) exit(Math.sign(scrollY - rest)); return; }
-  if (calm) return;
-  if (out) {
-    rested();
-    const b = box0(), a = real(scrollY + innerHeight / 2 - b.t, scale(), b);
-    if (a < 0 || a > b.h) zoomIn();
-    return;
-  }
-  if (t - lastIn > 300) return;
-  went = t - lastMove < 450 ? went + Math.abs(d) : Math.abs(d);
+  /* Only for the reader's own scrolling, with the glide after a swipe, and not for a jump to a section. */
+  if (calm || (t - lastIn > 300 && t - lastMove > 130)) return;
   lastMove = t;
-  if (went > 180) { went = 0; zoomOut(); if (out) rested(); }
+  heat += Math.min(Math.abs(d), 200) * Math.max(1, 1000 / innerHeight);
+  if (!loop && heat > 0) {
+    const b = box0(), v = scrollY + innerHeight / 2 - b.t;
+    if (v < 0 || v > b.h) { heat = 0; return; }
+    tick = t; grid.style.willChange = 'transform';
+    loop = requestAnimationFrame(zooming);
+  }
 }, { passive: true });
 
 /* An open project answers to the wheel itself, and while something opens or closes the page holds still. */
