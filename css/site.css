@@ -58,6 +58,8 @@ html{scroll-padding-top:5rem}
 #hits button{margin-left:.75rem;padding:0;border:0;border-bottom:1px solid}
 #hits button:hover{color:var(--hot)}
 
+picture{display:contents}
+
 /* Project list. --c is a closed picture's height, --o an open one's.
    --k enlarges the closed ones to --kk while a project is open. */
 #gw{overflow-x:clip;overflow-anchor:none}
@@ -107,10 +109,10 @@ html{scroll-padding-top:5rem}
 .ph{display:none!important}
 .bd{--u:min(var(--h)/var(--H),90vw/var(--W));display:grid;align-items:center;width:auto;overflow:visible}
 .pg{position:relative;width:calc(var(--W)*var(--u));height:calc(var(--H)*var(--u))}
-.bd .pg>*{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));margin:0}
+.bd .pg>*,.bd .pg>picture>img{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));margin:0}
 .bd .pg>h2,.bd .pg>p{font-size:calc(var(--s)*var(--u));line-height:var(--l);white-space:pre}
 .bd p:not(.ar){font-weight:300}
-.bd .pg>img,.pic{width:calc(var(--w)*var(--u));height:calc(var(--t)*var(--u))}
+.bd .pg>img,.bd .pg>picture>img,.pic{width:calc(var(--w)*var(--u));height:calc(var(--t)*var(--u))}
 .pic img{height:100%;margin:0}
 .open[data-cur=mid] .pic{cursor:zoom-in}
 }

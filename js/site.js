@@ -45,6 +45,17 @@ const load = h => {
 };
 let now = $('.row.open', grid), busy = false;
 
+/* The lighter copies of a picture (AVIF), where the browser uses them; otherwise the JPEGs. */
+const avif = img => !!img && /\.avif$/.test(img.currentSrc);
+const light = img => avif(img) ? img.previousElementSibling : img;
+/* A closed cover is asked for in a small size; an opening project needs the bigger one. */
+const widen = r => $$('.cover source,.cover img', r).forEach(e => { e.sizes = '(max-width: 1000px) 92vw, min(78vw, 110vh)'; });
+/* Fetch the first pictures of a project the pointer is on, before it is opened. */
+const warm = p => $$('.it:not(.cover) img', p.row).slice(0, 2).forEach(m => {
+  const s = m.previousElementSibling, a = s && avif($('.cover img', grid)) ? s : m, i = new Image();
+  i.sizes = a.sizes; i.srcset = a.srcset;
+});
+
 /* Pictures that stand inside a board page get a slide of their own (.ph) only on narrow screens. */
 const stops = r => $$(narrow.matches ? '.it' : '.it:not(.ph)', r);
 const mid = (s, i) => i.offsetLeft + i.offsetWidth / 2 - s.clientWidth / 2;
@@ -60,7 +71,7 @@ function mark(r) {
   const [prev, next] = $$('.ar', c);
   prev.disabled = n === 0;
   point();
-  list.slice(Math.max(0, n - 1), n + 3).forEach(i => $$('img', i).forEach(m => { m.loading = 'eager'; }));
+  list.slice(Math.max(0, n - 1), n + 6).forEach(i => $$('img', i).forEach(m => { m.loading = 'eager'; }));
   next.setAttribute('aria-label', n === list.length - 1 ? 'Open next project' : 'Next picture');
   $$('.vid iframe', r).forEach(f => { if (f.closest('.it') !== list[n]) f.remove(); });
 }
@@ -245,6 +256,7 @@ async function open(r, how) {
     document.title = p.title;
     if (how !== 'pop') (was ? history.replaceState : history.pushState).call(history, { project: h }, '', h);
     now = r;
+    widen(r);
     r.classList.add('on');
     await morph(r, was);
     $$('.ar', r)[1].focus({ preventScroll: true });
@@ -467,11 +479,13 @@ function enlarge(a, r) {
     const f = make('figure'), box = make('div');
     let ratio = 0;
     set.forEach(l => {
-      const small = $('img', l), i = new Image(), many = small.getAttribute('srcset'), w = small.getAttribute('width'), h = small.getAttribute('height');
+      const small = $('img', l), i = new Image(), many = light(small).getAttribute('srcset') || '', w = small.getAttribute('width'), h = small.getAttribute('height');
       i.width = w; i.height = h; i.alt = small.alt || name(r);
       i.style.flexGrow = w / h;
       ratio += w / h;
-      i.dataset.src = !l.closest('.cover') ? l.getAttribute('href') : many ? many.split(',').pop().trim().split(' ')[0] : small.getAttribute('src');
+      i.dataset.src = many.includes(',') ? many.split(',').pop().trim().split(' ')[0] : l.closest('.cover') ? small.getAttribute('src') : l.getAttribute('href');
+      /* What is already on the page shows at once, until the big one has arrived. */
+      if (small.complete && small.currentSrc) i.style.background = `url("${small.currentSrc}") 0 0/100% 100%`;
       box.append(i);
     });
     box.style.setProperty('--r', ratio);
@@ -522,7 +536,7 @@ function playVideo(a, i, r) {
 }
 ['pointerover', 'focusin'].forEach(t => grid.addEventListener(t, e => {
   const a = e.target.closest('.row:not(.open) .cover>a');
-  if (a) load(a.getAttribute('href')).catch(() => {});
+  if (a) load(a.getAttribute('href')).then(p => { if (!p.warm) { p.warm = true; warm(p); } }).catch(() => {});
 }, { passive: true }));
 addEventListener('popstate', async e => {
   await free();
