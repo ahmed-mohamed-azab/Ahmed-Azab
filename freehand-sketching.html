@@ -30,13 +30,49 @@ gtag('config', 'G-DY51N4MHRM');
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=a6b102ea">
 <style>
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.55 "Inter Tight",Helvetica,Arial,sans-serif}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:400 1.05rem/1.55 "Inter Tight",Helvetica,Arial,sans-serif}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid #e8461e;outline-offset:2px}
 .w{padding-inline:clamp(1rem,3vw,2.5rem)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-main{padding-top:max(0rem,calc(15vh - 5rem))}
+h1{margin:0;font-weight:800;text-transform:uppercase;letter-spacing:-.035em;line-height:.9}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 footer{border-top:1px solid;margin-top:3rem;padding-block:2rem}
+.p{display:block;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.p img,.p canvas{display:block;width:100%;height:auto}
+/* Full screen */
+#z{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff0;overflow:hidden;overscroll-behavior:contain;transition:background-color .6s ease-in-out}
+#z::backdrop{background:none}#z.on{background:#fff}
+#r{display:flex;height:calc(100% - 3.5rem);overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;cursor:zoom-out}
+#r::-webkit-scrollbar{display:none}
+#r figure{flex:none;display:grid;place-items:center;width:100%;height:100%;margin:0;padding:clamp(1rem,4vh,3rem) clamp(1.25rem,5vw,5rem);scroll-snap-align:center;scroll-snap-stop:always}
+#r img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;min-height:0;min-width:0;object-fit:contain}
+.fly #r{visibility:hidden}
+.bar{display:grid;grid-template-columns:1fr auto auto 1fr;align-items:center;gap:.5rem;height:3.5rem;padding-inline:clamp(1rem,3vw,2.5rem);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .5s}
+.on .bar{opacity:1}
+.bar button{min-height:44px;font-weight:500}.bar button:hover{color:var(--hot)}
+.bar .ar{display:grid;place-items:center;width:3.5rem}.bar .ar:disabled{visibility:hidden}
+.bar .cl{justify-self:end}
+#f{position:fixed;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sc{position:relative;height:250vh;height:250lvh}
+.st{position:sticky;top:3.75rem;height:calc(100vh - 3.75rem);height:calc(100svh - 3.75rem);display:flex;align-items:center;justify-content:center;gap:clamp(1.5rem,6vw,7rem);padding:clamp(1.25rem,4vh,3rem) clamp(1rem,5vw,5rem)}
+button.p{--mw:90vw}
+.sc .p{--H:calc(100vh - 3.75rem - 2*clamp(1.25rem,4vh,3rem));position:relative;flex:none;width:min(var(--mw),var(--H)*var(--r))}
+@supports(height:1svh){.sc .p{--H:calc(100svh - 3.75rem - 2*clamp(1.25rem,4vh,3rem))}}
+.p canvas{position:absolute;inset:0;height:100%}
+.js .p img{opacity:0}.js .p.done img{opacity:1}.js .p.done canvas{visibility:hidden}
+.first{height:auto}.first .st{position:relative;top:0;justify-content:space-between;padding-right:14vw}
+.first h1{font-size:min(9.2vw,10rem)}
+.pair .p{--mw:39vw}.col{flex-direction:column;gap:2.5vh}.col .p{--mw:70vw;width:min(var(--mw),var(--H)*.47*var(--r))}.cols .p{width:calc(min(88vw - 12vw,var(--H)*1.75)*var(--s))}
+@media(max-width:760px){
+.st{gap:5vw}
+.pair{flex-direction:column;gap:5vh}.pair .p,.col .p{--mw:92vw;width:min(var(--mw),var(--H)*.46*var(--r))}
+.cols{gap:3vw;padding-inline:3vw}.cols .p{width:calc(88vw*var(--s))}
+.first .st{flex-direction:column;justify-content:flex-start;align-items:stretch;gap:1.5rem;padding:2.2rem 1rem 0;height:auto}.first h1{font-size:13.2vw}.first .p{align-self:center;width:max(26vw,(100vh - 15rem)*var(--r));width:max(26vw,(100svh - 15rem)*var(--r))}
+}
+@media(prefers-reduced-motion:reduce){.sc{height:auto}.st{position:static;height:auto;min-height:100svh}}
+#gw{padding-top:4rem}
 </style>
 <script type="application/ld+json">
 {
@@ -86,19 +122,36 @@ footer{border-top:1px solid;margin-top:3rem;padding-block:2rem}
 <div class="menu w"><a href="./">Home</a><a href="./#work">Work</a><a href="./#about">About</a><a href="./#experience">Experience</a><a href="./#awards">Awards</a><a href="./#skills">Skills</a><a href="./#contact">Contact</a></div>
 </nav>
 <main>
-<h1 class="sr">Freehand Sketching</h1>
-<div id="gw"><div id="g" style="--k:var(--kk)">
-<article class="row open" data-c="Sketches" data-s="Freehand sketching drawing drawings sketch ink pen hand drawn Fallingwater Guggenheim Museum Virginia State Capitol Sagrada Familia Friedrichswerder church Schinkel Doric Corinthian Ionic columns" style="--h:var(--o)">
-<div class="strip">
-<div class="it im cover"><div class="side"><b>Freehand Sketching</b><span>Sketches</span></div><a href="freehand-sketching" aria-label="Freehand Sketching"><picture><source type="image/avif" srcset="assets/images/web/project-08/cover-960.avif 960w, assets/images/web/project-08/cover-1400.avif 1400w, assets/images/web/project-08/cover-2200.avif 2200w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)"><img src="assets/images/web/project-08/cover.jpg" srcset="assets/images/web/project-08/cover.jpg 1400w, assets/images/web/project-08/cover-2200.jpg 2200w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)" width="1400" height="990" alt="Freehand sketching, a clock tower in ink over earlier sketches"></picture></a></div>
-<div class="it im"><a href="assets/images/web/project-08/01-2400.jpg"><picture><source type="image/avif" srcset="assets/images/web/project-08/01-1100.avif 1100w, assets/images/web/project-08/01-1600.avif 1600w, assets/images/web/project-08/01-2400.avif 2400w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)"><img src="assets/images/web/project-08/01-1100.jpg" srcset="assets/images/web/project-08/01-1100.jpg 1100w, assets/images/web/project-08/01-2400.jpg 2400w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)" width="4961" height="3508" loading="lazy" alt="Ink sketches of Fallingwater and a theatre with a grand staircase"></picture></a></div>
-<div class="it im"><a href="assets/images/web/project-08/02-2400.jpg"><picture><source type="image/avif" srcset="assets/images/web/project-08/02-1100.avif 1100w, assets/images/web/project-08/02-1600.avif 1600w, assets/images/web/project-08/02-2400.avif 2400w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)"><img src="assets/images/web/project-08/02-1100.jpg" srcset="assets/images/web/project-08/02-1100.jpg 1100w, assets/images/web/project-08/02-2400.jpg 2400w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)" width="4961" height="3508" loading="lazy" alt="Ink sketches of a columned guardhouse and the Virginia State Capitol"></picture></a></div>
-<div class="it im"><a href="assets/images/web/project-08/03-2400.jpg"><picture><source type="image/avif" srcset="assets/images/web/project-08/03-1100.avif 1100w, assets/images/web/project-08/03-1600.avif 1600w, assets/images/web/project-08/03-2400.avif 2400w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)"><img src="assets/images/web/project-08/03-1100.jpg" srcset="assets/images/web/project-08/03-1100.jpg 1100w, assets/images/web/project-08/03-2400.jpg 2400w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)" width="4961" height="3508" loading="lazy" alt="Ink sketches with plans, the Guggenheim Museum and a museum with a long colonnade"></picture></a></div>
-<div class="it im"><a href="assets/images/web/project-08/04-2400.jpg"><picture><source type="image/avif" srcset="assets/images/web/project-08/04-1100.avif 1100w, assets/images/web/project-08/04-1600.avif 1600w, assets/images/web/project-08/04-2400.avif 2400w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)"><img src="assets/images/web/project-08/04-1100.jpg" srcset="assets/images/web/project-08/04-1100.jpg 1100w, assets/images/web/project-08/04-2400.jpg 2400w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)" width="4961" height="3508" loading="lazy" alt="Ink sketches of Doric, Corinthian and Ionic columns"></picture></a></div>
-<div class="it im"><a href="assets/images/web/project-08/05-2400.jpg"><picture><source type="image/avif" srcset="assets/images/web/project-08/05-1100.avif 1100w, assets/images/web/project-08/05-1600.avif 1600w, assets/images/web/project-08/05-2400.avif 2400w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)"><img src="assets/images/web/project-08/05-1100.jpg" srcset="assets/images/web/project-08/05-1100.jpg 1100w, assets/images/web/project-08/05-2400.jpg 2400w" sizes="(max-width: 1000px) 92vw, min(78vw, 110vh)" width="4961" height="3508" loading="lazy" alt="Ink and gold drawing of a grand staircase"></picture></a></div>
-</div>
-</article>
-<article class="row" data-c="Buildings" data-s="Graduation project Galala University Suez Canal Innovation &amp; Research Center Ismailia Tech Valley The project proposes a national R&amp;D Innovation Hub that connects research, industry, startups, and universities within a sustainable and smart architectural ecosystem, transforming knowledge into applied technologies and serving as a replicable model for innovation clusters across Egypt. masjid conference hall academic accommodation Python Grasshopper Rhino">
+<section class="sc first"><div class="st"><h1>Freehand<br>Sketching</h1>
+<button class="p" type="button" data-n="tower" aria-label="Ink sketch of a clock tower, full screen" style="--r:0.2294;--s:1.0000"><picture><source type="image/avif" srcset="assets/images/web/project-08/tower-1100.avif 252w, assets/images/web/project-08/tower-1600.avif 367w, assets/images/web/project-08/tower-2200.avif 505w" sizes="min(90vw, 19vh)"><img src="assets/images/web/project-08/tower-1100.jpg" srcset="assets/images/web/project-08/tower-1100.jpg 252w, assets/images/web/project-08/tower-2200.jpg 505w" sizes="min(90vw, 19vh)" width="698" height="3043" alt="Ink sketch of a clock tower"></picture></button>
+</div></section>
+<section class="sc"><div class="st">
+<button class="p" type="button" data-n="falling" aria-label="Ink sketch of Fallingwater, full screen" style="--r:0.7869;--s:1.0000"><picture><source type="image/avif" srcset="assets/images/web/project-08/falling-1100.avif 866w, assets/images/web/project-08/falling-1600.avif 1259w, assets/images/web/project-08/falling-2200.avif 1731w" sizes="min(90vw, 66vh)"><img src="assets/images/web/project-08/falling-1100.jpg" srcset="assets/images/web/project-08/falling-1100.jpg 866w, assets/images/web/project-08/falling-2200.jpg 1731w" sizes="min(90vw, 66vh)" width="2024" height="2572" alt="Ink sketch of Fallingwater" loading="lazy"></picture></button>
+</div></section>
+<section class="sc"><div class="st">
+<button class="p" type="button" data-n="theatre" aria-label="Ink sketch of a theatre with a grand staircase, full screen" style="--r:0.8503;--s:1.0000"><picture><source type="image/avif" srcset="assets/images/web/project-08/theatre-1100.avif 935w, assets/images/web/project-08/theatre-1600.avif 1361w, assets/images/web/project-08/theatre-2200.avif 1871w" sizes="min(90vw, 71vh)"><img src="assets/images/web/project-08/theatre-1100.jpg" srcset="assets/images/web/project-08/theatre-1100.jpg 935w, assets/images/web/project-08/theatre-2200.jpg 1871w" sizes="min(90vw, 71vh)" width="2028" height="2385" alt="Ink sketch of a theatre with a grand staircase" loading="lazy"></picture></button>
+</div></section>
+<section class="sc"><div class="st pair">
+<button class="p" type="button" data-n="guard" aria-label="Ink sketch of a columned guardhouse between two trees, full screen" style="--r:1.9610;--s:0.4918"><picture><source type="image/avif" srcset="assets/images/web/project-08/guard-1100.avif 1100w, assets/images/web/project-08/guard-1600.avif 1600w, assets/images/web/project-08/guard-2200.avif 2010w" sizes="(max-width: 760px) min(92vw, 78vh), 39vw"><img src="assets/images/web/project-08/guard-1100.jpg" srcset="assets/images/web/project-08/guard-1100.jpg 1100w, assets/images/web/project-08/guard-2200.jpg 2010w" sizes="(max-width: 760px) min(92vw, 78vh), 39vw" width="2010" height="1025" alt="Ink sketch of a columned guardhouse between two trees" loading="lazy"></picture></button>
+<button class="p" type="button" data-n="capitol" aria-label="Ink sketch of the Virginia State Capitol, full screen" style="--r:1.3030;--s:0.5082"><picture><source type="image/avif" srcset="assets/images/web/project-08/capitol-1100.avif 1100w, assets/images/web/project-08/capitol-1600.avif 1600w, assets/images/web/project-08/capitol-2200.avif 2077w" sizes="(max-width: 760px) min(92vw, 52vh), 39vw"><img src="assets/images/web/project-08/capitol-1100.jpg" srcset="assets/images/web/project-08/capitol-1100.jpg 1100w, assets/images/web/project-08/capitol-2200.jpg 2077w" sizes="(max-width: 760px) min(92vw, 52vh), 39vw" width="2077" height="1594" alt="Ink sketch of the Virginia State Capitol" loading="lazy"></picture></button>
+</div></section>
+<section class="sc"><div class="st col">
+<button class="p" type="button" data-n="gugg" aria-label="Ink sketch of the Guggenheim Museum, full screen" style="--r:2.0129;--s:0.5257"><picture><source type="image/avif" srcset="assets/images/web/project-08/gugg-1100.avif 1100w, assets/images/web/project-08/gugg-1600.avif 1600w, assets/images/web/project-08/gugg-2200.avif 2023w" sizes="min(92vw, 81vh)"><img src="assets/images/web/project-08/gugg-1100.jpg" srcset="assets/images/web/project-08/gugg-1100.jpg 1100w, assets/images/web/project-08/gugg-2200.jpg 2023w" sizes="min(92vw, 81vh)" width="2023" height="1005" alt="Ink sketch of the Guggenheim Museum" loading="lazy"></picture></button>
+<button class="p" type="button" data-n="plan" aria-label="Ink plan of the Guggenheim Museum, full screen" style="--r:1.9333;--s:0.4743"><picture><source type="image/avif" srcset="assets/images/web/project-08/plan-1100.avif 1100w, assets/images/web/project-08/plan-1600.avif 1600w, assets/images/web/project-08/plan-2200.avif 1825w" sizes="min(92vw, 77vh)"><img src="assets/images/web/project-08/plan-1100.jpg" srcset="assets/images/web/project-08/plan-1100.jpg 1100w, assets/images/web/project-08/plan-2200.jpg 1825w" sizes="min(92vw, 77vh)" width="1825" height="944" alt="Ink plan of the Guggenheim Museum" loading="lazy"></picture></button>
+</div></section>
+<section class="sc"><div class="st">
+<button class="p" type="button" data-n="museum" aria-label="Ink and red pen sketch of a museum with a long colonnade, and its plan, full screen" style="--r:0.6797;--s:1.0000"><picture><source type="image/avif" srcset="assets/images/web/project-08/museum-1100.avif 748w, assets/images/web/project-08/museum-1600.avif 1087w, assets/images/web/project-08/museum-2200.avif 1495w" sizes="min(90vw, 57vh)"><img src="assets/images/web/project-08/museum-1100.jpg" srcset="assets/images/web/project-08/museum-1100.jpg 748w, assets/images/web/project-08/museum-2200.jpg 1495w" sizes="min(90vw, 57vh)" width="2024" height="2978" alt="Ink and red pen sketch of a museum with a long colonnade, and its plan" loading="lazy"></picture></button>
+</div></section>
+<section class="sc"><div class="st cols">
+<button class="p" type="button" data-n="doric" aria-label="Ink sketch of a Doric column, full screen" style="--r:0.5088;--s:0.2925"><picture><source type="image/avif" srcset="assets/images/web/project-08/doric-1100.avif 560w, assets/images/web/project-08/doric-1600.avif 814w, assets/images/web/project-08/doric-2200.avif 1095w" sizes="26vw"><img src="assets/images/web/project-08/doric-1100.jpg" srcset="assets/images/web/project-08/doric-1100.jpg 560w, assets/images/web/project-08/doric-2200.jpg 1095w" sizes="26vw" width="1095" height="2152" alt="Ink sketch of a Doric column" loading="lazy"></picture></button>
+<button class="p" type="button" data-n="corinthian" aria-label="Ink sketch of a Corinthian column, full screen" style="--r:0.6848;--s:0.3796"><picture><source type="image/avif" srcset="assets/images/web/project-08/corinthian-1100.avif 753w, assets/images/web/project-08/corinthian-1600.avif 1096w, assets/images/web/project-08/corinthian-2200.avif 1421w" sizes="33vw"><img src="assets/images/web/project-08/corinthian-1100.jpg" srcset="assets/images/web/project-08/corinthian-1100.jpg 753w, assets/images/web/project-08/corinthian-2200.jpg 1421w" sizes="33vw" width="1421" height="2075" alt="Ink sketch of a Corinthian column" loading="lazy"></picture></button>
+<button class="p" type="button" data-n="ionic" aria-label="Ink sketch of an Ionic column, full screen" style="--r:0.5728;--s:0.3278"><picture><source type="image/avif" srcset="assets/images/web/project-08/ionic-1100.avif 630w, assets/images/web/project-08/ionic-1600.avif 917w, assets/images/web/project-08/ionic-2200.avif 1227w" sizes="29vw"><img src="assets/images/web/project-08/ionic-1100.jpg" srcset="assets/images/web/project-08/ionic-1100.jpg 630w, assets/images/web/project-08/ionic-2200.jpg 1227w" sizes="29vw" width="1227" height="2142" alt="Ink sketch of an Ionic column" loading="lazy"></picture></button>
+</div></section>
+<section class="sc"><div class="st">
+<button class="p" type="button" data-n="stairs" aria-label="Ink and gold drawing of a grand staircase, full screen" style="--r:1.3367;--s:1.0000"><picture><source type="image/avif" srcset="assets/images/web/project-08/stairs-1100.avif 1100w, assets/images/web/project-08/stairs-1600.avif 1600w, assets/images/web/project-08/stairs-2200.avif 2200w" sizes="min(90vw, 112vh)"><img src="assets/images/web/project-08/stairs-1100.jpg" srcset="assets/images/web/project-08/stairs-1100.jpg 1100w, assets/images/web/project-08/stairs-2200.jpg 2200w" sizes="min(90vw, 112vh)" width="4057" height="3035" alt="Ink and gold drawing of a grand staircase" loading="lazy"></picture></button>
+</div></section>
+<div id="gw"><div id="g">
+<article class="row" data-page data-c="Buildings" data-s="Graduation project Galala University Suez Canal Innovation &amp; Research Center Ismailia Tech Valley The project proposes a national R&amp;D Innovation Hub that connects research, industry, startups, and universities within a sustainable and smart architectural ecosystem, transforming knowledge into applied technologies and serving as a replicable model for innovation clusters across Egypt. masjid conference hall academic accommodation Python Grasshopper Rhino">
 <div class="strip">
 <div class="it im cover"><div class="side"><b>Graduation project SCIRC</b><span>Buildings</span></div><a href="graduation-project-scirc" aria-label="Graduation project SCIRC"><picture><source type="image/avif" srcset="assets/images/web/project-07/cover-960.avif 960w, assets/images/web/project-07/cover-1400.avif 1400w, assets/images/web/project-07/cover-2200.avif 2172w" sizes="(max-width: 1000px) 74vw, min(44vw, 65vh, 837px)"><img src="assets/images/web/project-07/cover.jpg" srcset="assets/images/web/project-07/cover.jpg 1400w, assets/images/web/project-07/cover-2200.jpg 2172w" sizes="(max-width: 1000px) 74vw, min(44vw, 65vh, 837px)" width="1400" height="990" alt="Graduation project SCIRC, architecture project by Ahmed Azab"></picture></a></div>
 </div>
@@ -106,6 +159,133 @@ footer{border-top:1px solid;margin-top:3rem;padding-block:2rem}
 </div></div>
 </main>
 <footer class="w"><p>© 2026 Ahmed Azab</p></footer>
-<script src="js/site.js?v=c520bd70"></script>
+
+<dialog id="z" aria-label="Sketch"><div id="r"></div><div class="bar"><span id="n"></span><button class="ar" type="button" aria-label="Previous sketch"><svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M25 8H2M9 1L2 8l7 7"/></svg></button><button class="ar" type="button" aria-label="Next sketch"><svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 8h23M17 1l7 7-7 7"/></svg></button><button class="cl" type="button">Close</button></div></dialog>
+<script>
+{
+// Full screen: the sketch grows from its place, slides sideways, and goes back to its place.
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ps = [...document.querySelectorAll('.p')], z = document.querySelector('#z'), r = document.querySelector('#r');
+const num = document.querySelector('#n'), [prev, next, shut] = z.querySelectorAll('button');
+let at = 0, busy = false;
+const two = n => String(n).padStart(2, '0');
+ps.forEach(p => {
+  const f = document.createElement('figure'), a = p.querySelector('img'), i = new Image();
+  i.alt = a.alt; i.width = a.getAttribute('width'); i.height = a.getAttribute('height'); 
+  f.append(i); r.append(f);
+});
+const big = [...r.querySelectorAll('img')];
+function show(n) {
+  at = n; num.textContent = two(n + 1) + ' / ' + two(ps.length);
+  prev.disabled = !n; next.disabled = n === ps.length - 1;
+  [n, n + 1, n - 1].forEach(k => { const i = big[k]; if (i && !i.src) { const s = ps[k].querySelector('img'); i.style.background = `url("${s.currentSrc || s.src}") center/100% 100%`; i.src = `assets/images/web/project-08/${ps[k].dataset.n}-2200.${/avif$/.test(s.currentSrc) ? 'avif' : 'jpg'}`; i.onload = () => i.style.background = ''; } });
+}
+function fly(from, to, n, out) {
+  if (calm) return Promise.resolve();
+  const s = ps[n].querySelector('img'), g = new Image(); g.id = 'f'; g.alt = '';
+  g.src = big[n].complete && big[n].naturalWidth ? big[n].src : s.currentSrc || s.src;
+  const w = Math.max(from.width, to.width), h = Math.max(from.height, to.height);
+  g.style.width = w + 'px'; g.style.height = h + 'px'; z.append(g); z.classList.add('fly');
+  const m = b => `translate(${b.left}px,${b.top}px) scale(${b.width / w})`;
+  return g.animate([{ transform: m(from) }, { transform: m(to) }], { duration: 850, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'both' }).finished.then(() => {
+    z.classList.remove('fly'); if (out) requestAnimationFrame(() => g.remove()); else g.remove();
+  });
+}
+async function open(n) {
+  if (busy || z.open) return; busy = true;
+  const b = ps[n].getBoundingClientRect(); show(n); z.showModal(); r.style.scrollSnapType = 'none'; r.scrollLeft = n * r.clientWidth; r.style.scrollSnapType = '';
+  ps[n].style.visibility = 'hidden'; z.classList.add('on');
+  await fly(b, big[n].getBoundingClientRect(), n); ps[n].style.visibility = ''; busy = false;
+}
+async function close() {
+  if (busy || !z.open) return; busy = true;
+  const p = ps[at], a = big[at].getBoundingClientRect(); let b = p.getBoundingClientRect();
+  if (b.bottom < 90 || b.top > innerHeight - 30) { (window.goTo || (q => q.scrollIntoView({ block: 'center', behavior: 'instant' })))(p); b = p.getBoundingClientRect(); }
+  p.style.visibility = 'hidden'; z.classList.remove('on'); await fly(a, b, at, 1); p.style.visibility = ''; z.close(); p.focus({ preventScroll: true }); busy = false;
+}
+const go = d => r.scrollTo({ left: Math.max(0, Math.min(ps.length - 1, at + d)) * r.clientWidth, behavior: calm ? 'instant' : 'smooth' });
+ps.forEach((p, n) => p.addEventListener('click', () => open(n)));
+r.addEventListener('scroll', () => { const n = Math.round(r.scrollLeft / r.clientWidth); if (n !== at && !busy) show(n); }, { passive: true });
+prev.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1)); shut.addEventListener('click', close);
+r.addEventListener('click', close); z.addEventListener('cancel', e => { e.preventDefault(); close(); });
+z.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } });
+z.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); if (Math.abs(e.deltaY) > 8) close(); } }, { passive: false });
+addEventListener('resize', () => { if (z.open) r.scrollLeft = at * r.clientWidth; });
+
+// Each sketch has a map that says when every pen line is drawn. One hidden WebGL canvas draws the
+// lines up to the moment that the scroll has reached, and hands the picture to the sketch on the page.
+const gc = document.createElement('canvas'), gl = calm ? null : gc.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+if (gl) {
+  document.documentElement.classList.add('js');
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(pr, o); };
+  const pr = gl.createProgram();
+  sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}');
+  sh(gl.FRAGMENT_SHADER, `precision mediump float;varying vec2 v;uniform sampler2D i,t;uniform float p,w;
+void main(){vec3 c=texture2D(i,v).rgb;vec2 m=texture2D(t,v).rg;
+float a=clamp((p*1.02-m.r)/.02,0.,1.);if(w<.5){gl_FragColor=vec4(mix(vec3(1.),c,a),1.);return;}
+float g=clamp((dot(c,vec3(.3,.59,.11))-.157)/.47,0.,1.);
+gl_FragColor=vec4(mix(mix(vec3(1.),vec3(g),a),c,smoothstep(0.,1.,(p*1.1-m.g)/.1)),1.);}`);
+  gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(pr, n); gl.uniform1i(U('i'), 0); gl.uniform1i(U('t'), 1);
+  const up = U('p'), uw = U('w');
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  const tex = (img, f) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+  const load = async src => { const u = URL.createObjectURL(await (await fetch(src)).blob()); return new Promise((y, n) => { const i = new Image(); i.onload = () => y(i); i.onerror = n; i.src = u; }); };
+
+  // The size that the browser chose for this screen.
+  const shown = i => { i.loading = 'eager'; return (i.complete && i.naturalWidth ? Promise.resolve() : new Promise((y, n) => { i.addEventListener('load', y, { once: true }); i.addEventListener('error', n, { once: true }); })).then(() => load(i.currentSrc || i.src)); };
+  const list = ps.map(p => { const c = document.createElement('canvas'); p.append(c); return { p, c, x: c.getContext('2d'), sec: p.closest('.sc'), img: p.querySelector('img'), cur: 0, want: 0, last: -1, n: p.dataset.n }; });
+  async function ready(s) {
+    if (s.load) return; s.load = true;
+    try { const [a, b] = await Promise.all([shown(s.img), load('assets/images/web/project-08/' + s.n + '-lines.webp')]); s.a = a; s.b = b; wake(); }
+    catch { s.p.classList.add('done'); }
+  }
+  function paint(s) {
+    const k = Math.min(2, devicePixelRatio || 1), w = Math.round(s.p.clientWidth * k), h = Math.round(s.p.clientHeight * k);
+    if (s.c.width !== w || s.c.height !== h) { s.c.width = w; s.c.height = h; s.last = -1; }
+    if (Math.abs(s.last - s.cur) < .0004) return; s.last = s.cur;
+    if (!s.ta) { s.ta = tex(s.a, gl.LINEAR); s.tb = tex(s.b, gl.NEAREST); }
+    if (gc.width < w || gc.height < h) { gc.width = Math.max(gc.width, w); gc.height = Math.max(gc.height, h); }
+    gl.viewport(0, gc.height - h, w, h);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.ta); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, s.tb);
+    gl.uniform1f(up, s.cur); gl.uniform1f(uw, s.n === 'stairs' ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    s.x.drawImage(gc, 0, 0, w, h, 0, 0, w, h);
+  }
+  const free = s => { if (s.ta) { gl.deleteTexture(s.ta); gl.deleteTexture(s.tb); s.ta = null; s.last = -1; } };
+  let on = 0, before = 0, t0 = 0;
+  function step(t) {
+    const dt = Math.min(50, t - before || 16); before = t; let more = false; const vh = innerHeight;
+    for (const s of list) {
+      const b = s.sec.getBoundingClientRect(), near = b.top < vh * 1.8 && b.bottom > -vh * .8;
+      if (near) ready(s); else { free(s); s.cur = s.want = b.top > 0 ? 0 : 1; if (s.a) s.p.classList.remove('done'); continue; }
+      if (!s.a) continue;
+      if (s.sec === list[0].sec) {
+        // The first sketch draws itself when the page opens, and again when the page comes back to it.
+        if (b.bottom < 60) { s.cur = 0; s.go = 0; } else { s.go = Math.min(1, (s.go || 0) + dt / 5200); s.cur = s.go; }
+        more = more || s.go < 1 && b.bottom >= 60;
+      } else {
+        const from = vh * .55, run = b.height - vh + from - vh * .45;
+        s.want = Math.max(0, Math.min(1, (from - b.top) / run));
+        s.cur += (s.want - s.cur) * (1 - Math.exp(-dt / 170)); if (Math.abs(s.want - s.cur) < .0006) s.cur = s.want;
+        more = more || s.cur !== s.want;
+      }
+      const end = s.cur > .999; if (b.top < vh && b.bottom > 0) paint(s);
+      s.p.classList.toggle('done', end && s.img.complete);
+    }
+    on = more ? requestAnimationFrame(step) : 0;
+  }
+  function wake() { if (!on) { before = performance.now(); on = requestAnimationFrame(step); } }
+  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', wake);
+  gc.addEventListener('webglcontextlost', () => { list.forEach(s => s.p.classList.add('done')); document.documentElement.classList.remove('js'); list.forEach(s => s.c.remove()); removeEventListener('scroll', wake); cancelAnimationFrame(on); on = 1; });
+  wake();
+  // Closing full screen on another sketch goes to where that sketch is finished.
+  window.goTo = p => { const s = p.closest('.sc'), b = s.getBoundingClientRect(); scrollTo({ top: scrollY + b.top + Math.max(0, b.height - innerHeight - innerHeight * .3), behavior: 'instant' }); list.forEach(q => { if (q.sec === s) { q.cur = 1; if (q.go !== undefined) q.go = 1; } }); };
+}
+}
+</script>
+<script src="js/site.js?v=26450905"></script>
 </body>
 </html>
