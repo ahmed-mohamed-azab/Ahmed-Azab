@@ -238,9 +238,16 @@ async function open(r, how) {
   if (busy) { want = r; await free(); if (want !== r) return; }
   want = null;
   if (r === now) return;
+  const h = href(r);
+  /* A project with a page of its own (the sketches) opens as a page. */
+  if (r.dataset.page !== undefined) {
+    busy = true;
+    if (!calm) await over([document.body.animate({ opacity: [1, 0] }, { duration: 400, easing: 'ease-in-out', fill: 'forwards' })], 400);
+    location.href = h;
+    return;
+  }
   busy = true;
   grid.classList.add('lock');
-  const h = href(r);
   try {
     const p = await load(h), was = now;
     if (!r.full) {
@@ -538,6 +545,8 @@ function playVideo(a, i, r) {
   const a = e.target.closest('.row:not(.open) .cover>a');
   if (a) load(a.getAttribute('href')).then(p => { if (!p.warm) { p.warm = true; warm(p); } }).catch(() => {});
 }, { passive: true }));
+/* Back from such a page to this one, kept as it was. */
+addEventListener('pageshow', e => { if (e.persisted) { busy = false; document.body.getAnimations().forEach(x => x.cancel()); } });
 addEventListener('popstate', async e => {
   await free();
   const h = e.state && e.state.project, r = h && rowOf(h);
