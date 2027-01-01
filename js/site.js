@@ -550,7 +550,7 @@ addEventListener('pageshow', e => { if (e.persisted) { busy = false; document.bo
 addEventListener('popstate', async e => {
   await free();
   const h = e.state && e.state.project, r = h && rowOf(h);
-  if (r) open(r, 'pop'); else if (home) close(); else location.reload();
+  if (r) open(r, 'pop'); else if (home) close(); else location.replace(location.href);
 });
 addEventListener('resize', () => { if (now && !busy) { rest = scrollY; const s = $('.strip', now); s.scrollLeft = mid(s, stops(now)[Math.min(at(now), stops(now).length - 1)]); mark(now); } });
 if (now) { now.full = true; grid.classList.add('has'); controls(now); mark(now); hold(true); addEventListener('load', () => { rest = scrollY; }); }
