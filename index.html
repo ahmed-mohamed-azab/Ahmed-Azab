@@ -59,7 +59,6 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .me h2{margin-bottom:1.5rem;font-size:clamp(2.6rem,6vw,4.7rem);line-height:.76}
 .ln{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}.ln:hover{color:#d8471c}
 footer{overflow-x:clip;border-top:1px solid;margin-top:7rem;padding-top:4rem}
-footer h2{font-size:25vw;padding-top:4rem;white-space:nowrap}
 @media(max-width:700px){.about{grid-template-columns:1fr}.me p{font-size:1.1rem}}
 @media(prefers-reduced-motion:no-preference){
 h1 span{animation:in .9s cubic-bezier(.5,0,.2,1) both}
@@ -100,7 +99,7 @@ h1{position:relative;touch-action:pan-y}
 h1 span{width:fit-content;padding-right:.05em}
 h1 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </style>
-<link rel="stylesheet" href="css/site.css?v=e0f126fe">
+<link rel="stylesheet" href="css/site.css?v=e5f93c9a">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -252,8 +251,8 @@ h1 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <div class="about" id="skills"><h3>Skills</h3><div><p>AutoCAD, Revit, Rhino, Grasshopper, DesignBuilder, Ladybug, V-Ray, Lumion, D5 Render, Photoshop, Premiere Pro, After Effects, Stable Diffusion, ComfyUI, photography and videography.</p><p>Arabic (native), English (B2), German (A2).</p></div></div>
 <div class="about" id="contact"><h3>Contact</h3><div><p><a href="mailto:azab11ahmed@gmail.com">azab11ahmed@gmail.com</a></p><p><a href="https://www.linkedin.com/in/ahmed-azab-0348ba265/">LinkedIn</a> · <a href="https://www.behance.net/Ahmed-Azab">Behance</a> · <a href="https://drive.google.com/file/d/1p4qvnJtJQ55Wk4DOLPOuRPGzYqIvGsPh/view?usp=sharing">PDF portfolio</a></p></div></div>
 </section>
-<footer class="w"><div class="foot"><p>© 2026 Ahmed Azab</p><ul class="ways"><li><a href="https://www.linkedin.com/in/ahmed-azab-0348ba265/" target="_blank" rel="noopener">LinkedIn<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12M14 2L2 14"/></svg></a></li><li><a href="https://www.behance.net/Ahmed-Azab" target="_blank" rel="noopener">Behance<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12M14 2L2 14"/></svg></a></li><li><a href="https://www.instagram.com/azab_studio/" target="_blank" rel="noopener">Instagram<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12M14 2L2 14"/></svg></a></li><li><a href="mailto:azab11ahmed@gmail.com">Email<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12M14 2L2 14"/></svg></a></li></ul></div><h2>AZAB</h2></footer>
-<script src="js/site.js?v=5c652eb3"></script>
+<footer class="w"><div class="foot"><h2>AZAB</h2><ul class="ways"><li><a href="https://www.linkedin.com/in/ahmed-azab-0348ba265/" target="_blank" rel="noopener">LinkedIn<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12M14 2L2 14"/></svg></a></li><li><a href="https://www.behance.net/Ahmed-Azab" target="_blank" rel="noopener">Behance<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12M14 2L2 14"/></svg></a></li><li><a href="https://www.instagram.com/azab_studio/" target="_blank" rel="noopener">Instagram<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12M14 2L2 14"/></svg></a></li><li><a href="mailto:azab11ahmed@gmail.com">Email<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12M14 2L2 14"/></svg></a></li></ul></div><div class="end"><p>© 2026 Azab Studio</p><a class="totop" href="#top">Back to top ↑</a></div></footer>
+<script src="js/site.js?v=715aa265"></script>
 <script>
 /* Text plays its entrance every time it comes into view. Once it is fully off screen it is set back,
    on the side it left by, so it comes in from below when scrolling down and from above when scrolling up.
@@ -265,7 +264,7 @@ let o;try{o=new IntersectionObserver(seen,{root:document,...opt})}catch(e){o=new
 document.querySelectorAll('h2,.about h3,.about p,.about img').forEach(el=>{el.classList.add('rv');o.observe(el)});
 document.querySelectorAll('h1,.intro').forEach(el=>o.observe(el))}
 const big=document.querySelector('footer h2');
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)addEventListener('scroll',()=>{const d=big.getBoundingClientRect().top-innerHeight;big.style.translate=Math.max(0,d+big.offsetHeight)*.8+'px 0'},{passive:true});
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)addEventListener('scroll',()=>{const d=big.getBoundingClientRect().top-innerHeight;big.style.translate=-Math.max(0,d+big.offsetHeight)*.8+'px 0'},{passive:true});
 </script>
 
 <script>
