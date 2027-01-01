@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* A refresh always goes to the home page. Links to this page still open it. */
+(n => {
+  if (n ? n.type !== 'reload' : performance.navigation.type !== 1) return;
+  window['ga-disable-G-DY51N4MHRM'] = true;
+  document.documentElement.style.visibility = 'hidden';
+  location.replace('/');
+})(performance.getEntriesByType('navigation')[0]);
+</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-DY51N4MHRM"></script>
 <script>
@@ -110,6 +119,6 @@ footer{border-top:1px solid;margin-top:3rem;padding-block:2rem}
 </div></div>
 </main>
 <footer class="w"><p>© 2026 Ahmed Azab</p></footer>
-<script src="js/site.js?v=26450905"></script>
+<script src="js/site.js?v=5c652eb3"></script>
 </body>
 </html>
