@@ -548,7 +548,7 @@ if (now) { now.full = true; grid.classList.add('has'); controls(now); mark(now);
 
 /* ---- Filters and search ---- */
 const box = $('.find input'), sug = $('.sug'), hits = $('#hits'), filters = $('#f');
-const TERMS = ['Heritage', 'Parametric', 'Tower', 'Library', 'Rhino'];
+const TERMS = ['Heritage', 'Parametric', 'Tower', 'Library', 'Rhino', 'Sketches'];
 const words = r => `${name(r)} ${r.dataset.c} ${r.dataset.s}`.toLowerCase();
 const match = (r, q) => q.toLowerCase().split(/\s+/).every(w => words(r).includes(w));
 let cat = 'All';
