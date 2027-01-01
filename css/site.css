@@ -181,3 +181,13 @@ picture{display:contents}picture>source{display:none}
 .find input{width:8rem;font-size:1rem}
 .sug{width:14rem}
 }
+
+/* Footer: a narrow list of links on the right. */
+.foot{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem}
+.foot p{margin:0}
+.ways{width:18.75rem;margin:0;padding:0;list-style:none;border-top:1px solid #d0d0d0}
+.ways a{display:flex;justify-content:space-between;align-items:center;min-height:4.2rem;border-bottom:1px solid #d0d0d0;font-size:1.35rem;letter-spacing:-.02em;transition:color .35s ease-in-out}
+.ways svg{width:.95rem;height:.95rem;fill:none;stroke:currentColor;stroke-width:1.2}
+.ways a:focus-visible,.ways a:active{color:var(--hot)}
+@media(hover:hover){.ways a:hover{color:var(--hot);text-decoration:none}}
+@media(max-width:760px){.foot{flex-direction:column-reverse;align-items:stretch}.ways{width:100%}}
