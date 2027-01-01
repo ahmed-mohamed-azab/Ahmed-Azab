@@ -182,12 +182,16 @@ picture{display:contents}picture>source{display:none}
 .sug{width:14rem}
 }
 
-/* Footer: a narrow list of links on the right. */
+/* Footer: the name on the left, a narrow list of links on the right, and a line with the year below. */
 .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem}
-.foot p{margin:0}
-.ways{width:18.75rem;margin:0;padding:0;list-style:none;border-top:1px solid #d0d0d0}
-.ways a{display:flex;justify-content:space-between;align-items:center;min-height:4.2rem;border-bottom:1px solid #d0d0d0;font-size:1.35rem;letter-spacing:-.02em;transition:color .35s ease-in-out}
+.foot h2{margin:0 0 0 -.012em;font-size:min(23.2rem,(100vw - 26rem)/2.7);font-weight:800;line-height:.73;letter-spacing:-.035em;text-transform:uppercase;white-space:nowrap}
+.ways{flex:none;width:18.75rem;margin:0;padding:0;list-style:none;border-top:1px solid #d0d0d0}
+.ways a{display:flex;justify-content:space-between;align-items:center;min-height:4.2rem;border-bottom:1px solid #d0d0d0;font-size:1.35rem;letter-spacing:-.02em}
+.ways a,.totop{transition:color .35s ease-in-out}
 .ways svg{width:.95rem;height:.95rem;fill:none;stroke:currentColor;stroke-width:1.2}
-.ways a:focus-visible,.ways a:active{color:var(--hot)}
-@media(hover:hover){.ways a:hover{color:var(--hot);text-decoration:none}}
-@media(max-width:760px){.foot{flex-direction:column-reverse;align-items:stretch}.ways{width:100%}}
+.end{display:flex;justify-content:space-between;align-items:center;margin-top:4rem;border-top:1px solid;padding-block:1rem}
+.end p{margin:0}
+.totop{display:flex;align-items:center;min-height:44px}
+.ways a:focus-visible,.ways a:active,.totop:focus-visible,.totop:active{color:var(--hot)}
+@media(hover:hover){.ways a:hover,.totop:hover{color:var(--hot);text-decoration:none}}
+@media(max-width:760px){.foot{flex-direction:column;align-items:stretch;gap:3.5rem}.foot h2{font-size:34vw}.ways{width:100%}.end{margin-top:3rem}}

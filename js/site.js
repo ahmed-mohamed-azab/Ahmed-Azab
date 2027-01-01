@@ -367,6 +367,10 @@ addEventListener('scroll', () => {
   }
 }, { passive: true });
 
+/* Back to top: not one of the reader's own scrolls, so the list stays still on the way. */
+const toTop = $('.totop');
+if (toTop) toTop.addEventListener('click', e => { e.preventDefault(); lastIn = lastMove = -1e4; scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); });
+
 /* An open project answers to the wheel itself, and while something opens or closes the page holds still. */
 let pull = 0, lastWheel = 0, stale = false;
 function wheel(e) {
